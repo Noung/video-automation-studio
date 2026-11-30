@@ -1,0 +1,48 @@
+const express = require('express');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const {randomUUID} = require('node:crypto');
+const app = express();
+const root = __dirname;
+const data = process.env.VIDEO_PROJECTS_DIR || path.join(root,'projects');
+app.use(express.json({limit:'256kb'}));
+app.use('/vendor/vue',express.static(path.join(root,'node_modules/vue/dist')));
+app.use('/vendor/bootstrap',express.static(path.join(root,'node_modules/bootstrap/dist')));
+app.use(express.static(path.join(root,'public')));
+const validId = id => /^[0-9a-f-]{36}$/.test(id);
+const file = id => path.join(data,id+'.json');
+app.get('/api/projects',async(req,res)=>{
+  await fs.mkdir(data,{recursive:true});
+  const names = await fs.readdir(data);
+  const projects = await Promise.all(names.filter(n=>n.endsWith('.json')&&validId(n.slice(0,-5))).map(async n=>JSON.parse(await fs.readFile(path.join(data,n),'utf8'))));
+  res.json(projects.sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)));
+});
+app.use('/api',(req,res,next)=>{
+  if(req.method!=='GET' && (!/^application\/json(?:;|$)/i.test(req.get('content-type')||'') || (req.get('origin') && req.get('origin')!=='http://'+req.get('host')))) return res.status(403).json({error:'Invalid request'});
+  next();
+});
+async function save(req,res){
+  const {name,url,description='',steps=[]}=req.body||{};
+  if(typeof name!=='string'||!name.trim()||name.length>150||typeof url!=='string'||typeof description!=='string'||!Array.isArray(steps)) return res.status(400).json({error:'Invalid project'});
+  try {if(!['http:','https:','file:'].includes(new URL(url).protocol)) throw Error();} catch {return res.status(400).json({error:'URL ไม่ถูกต้อง'});}
+  const id=req.params.id||randomUUID();
+  if(!validId(id)) return res.sendStatus(400);
+  await fs.mkdir(data,{recursive:true});
+  let previous;
+  if(req.params.id){try{previous=JSON.parse(await fs.readFile(file(id),'utf8'));}catch(e){if(e.code==='ENOENT')return res.sendStatus(404);throw e;}}
+  const now=new Date().toISOString();
+  const project={id,name:name.trim(),url,description,steps,createdAt:previous?.createdAt||now,updatedAt:now};
+  const tmp=file(id)+'.'+randomUUID()+'.tmp';
+  await fs.writeFile(tmp,JSON.stringify(project,null,2));
+  await fs.rename(tmp,file(id));
+  res.status(previous?200:201).json(project);
+}
+app.post('/api/projects',save);
+app.put('/api/projects/:id',save);
+app.delete('/api/projects/:id',async(req,res)=>{
+  if(!validId(req.params.id))return res.sendStatus(400);
+  try{await fs.unlink(file(req.params.id));res.json({ok:true});}catch(e){if(e.code==='ENOENT')return res.sendStatus(404);throw e;}
+});
+app.use((err,req,res,next)=>{console.error(err);res.status(500).json({error:'ไม่สามารถดำเนินการได้'});});
+if(require.main===module)app.listen(3210,'127.0.0.1',()=>console.log('Video Automation Studio: http://127.0.0.1:3210'));
+module.exports=app;

@@ -9,13 +9,17 @@ Run `npm run demo:local` to view the sample, or `npm run test:local` for the aut
 
 ## Current capabilities
 
+Start the local Studio with `npm start`, then open http://127.0.0.1:3210.
+Projects can be created, edited, duplicated, searched and deleted. Data is stored locally in `projects/` and excluded from Git.
+Run `npm run test:studio` to test the project API.
+
 - Smooth cursor, click ripple, Thai grapheme typing and scrolling.
 - Dedicated persistent Chrome profile, translation disabled, sandbox enabled.
 - Direct navigation and page preparation.
 
 ## Roadmap
 
-- Local visual editor for reusable demo projects and steps.
+- Scenario step editor and demo runner in the local Studio.
 - Manual address-bar navigation via Windows automation.
 - AI-assisted script creation and OBS recording workflow.
 
