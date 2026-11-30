@@ -1,12 +1,13 @@
 const blank=()=>({id:null,name:'',url:'',description:'',steps:[],authMode:'none'});
 Vue.createApp({
-  data(){return{projects:[],draft:blank(),search:'',message:'',failed:false,busy:false,run:{status:'idle'},actions:{navigate:'เปิดเว็บไซต์',click:'คลิก',type:'พิมพ์ข้อความ',scroll:'เลื่อนไปยังองค์ประกอบ',select:'เลือก Dropdown',press:'กดปุ่ม',wait:'หยุดรอ'}};},
-  computed:{filtered(){const q=this.search.toLowerCase();return this.projects.filter(p=>(p.name+' '+p.url).toLowerCase().includes(q));},browserBusy(){return ['running','finished','auth-opening','auth-ready'].includes(this.run.status);}},
+  data(){return{projects:[],draft:blank(),search:'',message:'',failed:false,busy:false,pendingPick:null,run:{status:'idle'},actions:{navigate:'เปิดเว็บไซต์',click:'คลิก',type:'พิมพ์ข้อความ',scroll:'เลื่อนไปยังองค์ประกอบ',select:'เลือก Dropdown',press:'กดปุ่ม',wait:'หยุดรอ'}};},
+  computed:{filtered(){const q=this.search.toLowerCase();return this.projects.filter(p=>(p.name+' '+p.url).toLowerCase().includes(q));},browserBusy(){return ['running','finished','auth-opening','auth-ready','picker-opening','picker-ready'].includes(this.run.status);}},
   methods:{
     async prepareLogin(){if(!this.draft.url)return;try{this.run=await this.request('/api/auth/prepare',{method:'POST',body:JSON.stringify({url:this.draft.url})});}catch(e){this.notify(e.message,true);}},
     addStep(){this.draft.steps.push({action:'click',selector:'',value:'',ms:1000});},
     moveStep(i,d){const j=i+d;if(j<0||j>=this.draft.steps.length)return;const [s]=this.draft.steps.splice(i,1);this.draft.steps.splice(j,0,s);},
-    async refreshRun(){try{this.run=await this.request('/api/run');}catch{}},
+    async pick(s){if(this.browserBusy||this.pendingPick)return;const requestId=crypto.randomUUID();const draft=this.draft;this.pendingPick={requestId,draft,s};try{this.run=await this.request('/api/picker',{method:'POST',body:JSON.stringify({url:this.draft.url,requestId})});}catch(e){this.pendingPick=null;this.notify(e.message,true);}},
+    async refreshRun(){try{this.run=await this.request('/api/run');const p=this.pendingPick;if(p&&p.requestId===this.run.requestId&&!['picker-opening','picker-ready'].includes(this.run.status)){if(this.run.status==='picker-selected'&&this.draft===p.draft&&this.draft.steps.includes(p.s)){p.s.selector=this.run.selector;this.notify('เลือกองค์ประกอบสำเร็จ โปรดบันทึกโปรเจกต์');}this.pendingPick=null;}}catch{}},
     async startRun(){if(!this.draft.id)return;if(!confirm(this.draft.authMode==='manual'?'ยืนยันว่าเตรียม Login Session แล้ว และพร้อมเริ่มสาธิต? ขั้นตอนอาจส่งข้อมูลไปยังเว็บไซต์จริง':'บันทึกโปรเจกต์และเริ่มสาธิต? ขั้นตอนอาจส่งข้อมูลไปยังเว็บไซต์จริง'))return;await this.save();if(this.failed)return;try{this.run=await this.request('/api/run',{method:'POST',body:JSON.stringify({id:this.draft.id})});}catch(e){this.notify(e.message,true);}},
     async stopRun(){try{await this.request('/api/run/stop',{method:'POST',body:'{}'});await this.refreshRun();}catch(e){this.notify(e.message,true);}},
     async request(url,options={}){const r=await fetch(url,{...options,headers:{'Content-Type':'application/json'}});if(!r.ok){let e;try{e=await r.json();}catch{}throw Error(e?.error||'HTTP '+r.status);}return r.json();},

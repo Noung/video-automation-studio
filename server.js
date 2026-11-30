@@ -4,6 +4,7 @@ const path = require('node:path');
 const {randomUUID} = require('node:crypto');
 const {validate,runScenario}=require('./helpers/scenario');
 const {prepareLogin,validAuthUrl}=require('./helpers/auth-session');
+const {pickElement}=require('./helpers/element-picker');
 const app = express();
 const root = __dirname;
 const data = process.env.VIDEO_PROJECTS_DIR || path.join(root,'projects');
@@ -45,6 +46,20 @@ app.post('/api/projects',save);
 app.put('/api/projects/:id',save);
 let run={status:'idle',step:0,error:null}, controller=null;
 app.get('/api/run',(req,res)=>res.json(run));
+app.post('/api/picker',(req,res)=>{
+  if(controller)return res.status(409).json({error:'Browser already in use'});
+  const {url,requestId}=req.body||{};
+  try{validate({url,steps:[]});}catch{return res.status(400).json({error:'Invalid picker URL'});}
+  if(typeof requestId!=='string'||requestId.length>100)return res.sendStatus(400);
+  controller=new AbortController();
+  const signal=controller.signal;
+  run={status:'picker-opening',requestId,step:0,error:null};
+  res.status(202).json(run);
+  pickElement(url,{signal,onReady:()=>{run.status='picker-ready';}})
+    .then(selector=>{run.status=selector&&!signal.aborted?'picker-selected':'picker-cancelled';run.selector=signal.aborted?null:selector;})
+    .catch(()=>{run.status=signal.aborted?'picker-cancelled':'failed';run.error=signal.aborted?null:'Picker could not open or complete';})
+    .finally(()=>{controller=null;});
+});
 app.post('/api/auth/prepare',(req,res)=>{
   if(controller)return res.status(409).json({error:'Browser already in use'});
   const url=req.body?.url;

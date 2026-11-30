@@ -11,6 +11,7 @@
     "test:studio": "node scripts/test-studio.js",
     "test:scenario": "node scripts/test-scenario.js",
     "test:auth": "node scripts/test-auth.js",
+    "test:picker": "node scripts/test-picker.js",
     "test:local": "node scripts/demo-local.js --test",
     "test": "echo \"Error: no test specified\" && exit 1"
   },

@@ -15,6 +15,8 @@ Run `npm run test:studio` to test the project API.
 
 ### Scenario editor
 
+Click Pick Element beside a selector field to open the project URL in a separate picker session using the same Chrome profile. Hover to highlight and click to choose a unique CSS selector; the browser closes and the selector fills the original step. Escape or Stop / Close cancels. Save the project afterward. Picker is limited to the main document and starting URL; iframe, shadow DOM and interactive navigation to later pages are not supported yet. Structural selectors can change when a site is redesigned. Run `npm run test:picker` to test with the local fixture.
+
 For SSO/MFA sites select Manual Login / MFA under Authentication Settings. Click Prepare Login Session, sign in yourself, and click Close Login Browser. Reopen to verify session reuse before recording. All projects share the dedicated local Chrome profile; do not store credentials or OTPs in scenario steps. The Studio does not verify authentication automatically or bypass MFA. Run `npm run test:auth` for the mock browser lifecycle test.
 
 Save a project, add ordered actions, then click Run Demo. The runner opens the project URL automatically. Click, type and scroll actions use CSS or Playwright selectors; select uses the option label; wait uses milliseconds. Navigate opens another URL, and press sends a supported keyboard key. Stop / Close cancels execution and closes the dedicated browser. The completed demo stays open until closed. Use a test account and review actions before running against live systems.
