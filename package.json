@@ -1,0 +1,19 @@
+{
+  "name": "video-automation",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "demo": "node scripts/demo-google.js",
+    "demo:local": "node scripts/demo-local.js",
+    "setup:browser": "node scripts/setup-browser.js",
+    "test:local": "node scripts/demo-local.js --test",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "playwright": "^1.65.1"
+  }
+}

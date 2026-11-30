@@ -1,0 +1,9 @@
+node_modules/
+chrome-profile/
+recordings/
+.env
+.env.*
+*.log
+playwright-report/
+test-results/
+storage-state*.json
