@@ -27,19 +27,20 @@ function installPicker(){
   const overlay=document.createElement('div');
   overlay.style.cssText='position:fixed;pointer-events:none;z-index:2147483647;border:2px solid #2563eb;background:#2563eb18;display:none;box-sizing:border-box';
   const badge=document.createElement('div');
-  badge.textContent='Picker Mode · Click to select · Esc to cancel';
+  badge.textContent='Picker Mode · Click to select · Alt+P to navigate · Esc to cancel';
   badge.style.cssText='position:fixed;top:8px;right:8px;z-index:2147483647;background:#173b70;color:white;padding:9px 12px;border-radius:6px;font:14px sans-serif;pointer-events:none';
   document.documentElement.append(overlay,badge);
   const target=e=>e.target instanceof Element?e.target.closest('button,a,input,textarea,select,[role=button],[contenteditable=true]')||e.target:null;
-  let picked=false;
+  let picked=false,active=true;
   window.addEventListener('pointermove',e=>{
-    const el=target(e);if(!el||picked)return;
+    const el=target(e);if(!el||picked||!active)return;
     const r=el.getBoundingClientRect();
     Object.assign(overlay.style,{display:'block',left:r.x+'px',top:r.y+'px',width:r.width+'px',height:r.height+'px'});
   },true);
   function block(e){e.preventDefault();e.stopImmediatePropagation();}
-  for(const name of ['pointerup','mousedown','mouseup','click','dblclick','contextmenu'])window.addEventListener(name,block,true);
+  for(const name of ['pointerup','mousedown','mouseup','click','dblclick','contextmenu'])window.addEventListener(name,e=>{if(active)block(e);},true);
   window.addEventListener('pointerdown',e=>{
+    if(!active)return;
     block(e);if(picked)return;
     const el=target(e);
     if(!el||el.getRootNode()!==document)return;
@@ -48,7 +49,10 @@ function installPicker(){
     picked=true;badge.textContent='Element selected';
     window.__studioPick(s).catch(()=>{});
   },true);
-  window.addEventListener('keydown',e=>{if(e.key==='Escape'){block(e);window.__studioPick(null);}},true);
+  window.addEventListener('keydown',e=>{
+    if(e.altKey&&e.code==='KeyP'){block(e);if(e.repeat||picked)return;active=!active;overlay.style.display='none';badge.textContent=active?'Picker Mode · Click to select · Alt+P to navigate · Esc to cancel':'Navigation Mode · Interact normally · Alt+P to pick';badge.style.background=active?'#173b70':'#166534';}
+    else if(e.key==='Escape'&&active){block(e);window.__studioPick(null);}
+  },true);
 }
 async function pickElement(url,{signal,onReady=()=>{},headless=false,launch=launchDemoBrowser}={}){
   const browser=await launch({headless,viewport:headless?{width:1280,height:720}:null});

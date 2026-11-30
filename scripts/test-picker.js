@@ -9,7 +9,13 @@ async function main(){
   const timeout=setTimeout(()=>controller.abort(),20000);
   try{
     const result=await pickElement(url,{headless:true,signal:controller.signal,onReady:page=>{
-      task=page.locator('#name').click();
+      task=(async()=>{
+        await page.keyboard.press('Alt+p');
+        await page.locator('#name').fill('navigation mode');
+        assert.equal(await page.locator('#name').inputValue(),'navigation mode');
+        await page.keyboard.press('Alt+p');
+        await page.locator('#name').click();
+      })();
       task.catch(()=>{});
     }});
     assert.equal(result,'#name');

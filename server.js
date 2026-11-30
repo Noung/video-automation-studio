@@ -44,7 +44,7 @@ async function save(req,res){
 }
 app.post('/api/projects',save);
 app.put('/api/projects/:id',save);
-let run={status:'idle',step:0,error:null}, controller=null;
+let run={status:'idle',step:0,error:null}, controller=null, resumePause=null;
 app.get('/api/run',(req,res)=>res.json(run));
 app.post('/api/picker',(req,res)=>{
   if(controller)return res.status(409).json({error:'Browser already in use'});
@@ -84,12 +84,19 @@ app.post('/api/run',async(req,res)=>{
   const signal=controller.signal;
   run={status:'running',step:0,total:project.steps.length,error:null};
   res.status(202).json(run);
-  runScenario(project,{signal,keepOpen:true,onStep:step=>{if(step==='finished')run.status='finished';else run.step=step;}})
+  runScenario(project,{signal,keepOpen:true,onPause:()=>new Promise(resolve=>{
+    const finish=()=>{signal.removeEventListener('abort',finish);resumePause=null;resolve();};
+    resumePause=finish;run.status='paused';signal.addEventListener('abort',finish,{once:true});if(signal.aborted)finish();
+  }),onStep:step=>{if(step==='finished')run.status='finished';else run.step=step;}})
     .then(()=>{run.status=signal.aborted?'stopped':'completed';})
     .catch(e=>{run.status=signal.aborted?'stopped':'failed';run.error=signal.aborted?null:String(e.message).slice(0,500);})
     .finally(()=>{controller=null;});
 });
 app.post('/api/run/stop',(req,res)=>{controller?.abort();res.json({ok:true});});
+app.post('/api/run/resume',(req,res)=>{
+  if(run.status!=='paused'||!resumePause||controller?.signal.aborted)return res.status(409).json({error:'Demo is not paused'});
+  run.status='running';resumePause();res.json(run);
+});
 app.delete('/api/projects/:id',async(req,res)=>{
   if(!validId(req.params.id))return res.sendStatus(400);
   try{await fs.unlink(file(req.params.id));res.json({ok:true});}catch(e){if(e.code==='ENOENT')return res.sendStatus(404);throw e;}
