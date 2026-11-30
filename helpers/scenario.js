@@ -1,8 +1,10 @@
 const {createDemo}=require('./demo-helper');
 const {launchDemoBrowser}=require('./demo-browser');
+const {manualNavigate}=require('./manual-navigation');
 const actions=['navigate','click','type','scroll','select','press','wait','manualPause','waitUrl','waitElement'];
 function validUrl(value){try{return ['http:','https:','file:'].includes(new URL(value).protocol);}catch{return false;}}
 function validate(project){
+  if(!['direct','manual'].includes(project.navigationMode??'direct'))throw Error('Invalid navigation mode');
   if(!validUrl(project.url)||!Array.isArray(project.steps)||project.steps.length>200)throw Error('Invalid scenario');
   for(const [i,s] of project.steps.entries()){
     const fail=()=>{throw Error('Invalid step '+(i+1));};
@@ -29,7 +31,11 @@ async function runScenario(project,{headless=false,onStep=()=>{},onPause=async()
     page.setDefaultTimeout(10000);page.setDefaultNavigationTimeout(30000);
     const demo=await createDemo(page,headless?{typingDelay:1,moveDuration:32}:{});
     const navigate=async url=>{await page.goto(url,{waitUntil:'domcontentloaded'});await demo.preparePage({waitMs:headless?10:2000});};
-    await navigate(project.url);
+    if(project.navigationMode==='manual'){
+      if(headless)throw Error('Manual navigation requires visible Chrome');
+      await manualNavigate(page,project.url,{signal});
+      await demo.preparePage();
+    }else await navigate(project.url);
     for(const [i,s] of project.steps.entries()){
       if(signal?.aborted)throw Error('Stopped');
       onStep(i+1);

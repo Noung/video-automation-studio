@@ -14,6 +14,9 @@
 <h2 class="h5 mb-4">{{draft.id?'แก้ไขโปรเจกต์':'โปรเจกต์ใหม่'}}</h2>
 <label class="form-label" for="name">ชื่อโปรเจกต์</label><input id="name" class="form-control mb-3" v-model="draft.name" required maxlength="150">
 <label class="form-label" for="url">URL ของระบบ</label><input id="url" class="form-control mb-3" v-model="draft.url" required placeholder="https://example.com">
+<label class="form-label" for="navigationMode">รูปแบบการเปิดเว็บไซต์</label>
+<select id="navigationMode" class="form-select mb-2" v-model="draft.navigationMode"><option value="direct">Direct Access — เปิดเว็บไซต์โดยตรง</option><option value="manual">Manual Navigation — พิมพ์ URL ใน Address Bar</option></select>
+<p v-if="draft.navigationMode==='manual'" class="small text-secondary">ต้องมี AutoHotkey v2 บน Windows ระหว่างพิมพ์ URL กรุณาอย่าสลับหน้าต่างหรือใช้แป้นพิมพ์</p>
 <div class="border rounded p-3 mb-3">
 <label class="form-label fw-semibold" for="authMode">Authentication Settings</label>
 <select id="authMode" class="form-select mb-2" v-model="draft.authMode"><option value="none">ไม่ต้องเข้าสู่ระบบ</option><option value="manual">Manual Login / MFA</option></select>

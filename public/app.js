@@ -1,4 +1,4 @@
-const blank=()=>({id:null,name:'',url:'',description:'',steps:[],authMode:'none'});
+const blank=()=>({id:null,name:'',url:'',description:'',steps:[],authMode:'none',navigationMode:'direct'});
 Vue.createApp({
   data(){return{projects:[],draft:blank(),search:'',message:'',failed:false,busy:false,pendingPick:null,run:{status:'idle'},actions:{navigate:'เปิดเว็บไซต์',click:'คลิก',type:'พิมพ์ข้อความ',scroll:'เลื่อนไปยังองค์ประกอบ',select:'เลือก Dropdown',press:'กดปุ่ม',wait:'หยุดรอ',manualPause:'หยุดรอผู้ใช้ (Manual Pause)',waitUrl:'รอ URL',waitElement:'รอองค์ประกอบ'}};},
   computed:{filtered(){const q=this.search.toLowerCase();return this.projects.filter(p=>(p.name+' '+p.url).toLowerCase().includes(q));},browserBusy(){return ['running','paused','finished','auth-opening','auth-ready','picker-opening','picker-ready'].includes(this.run.status);}},

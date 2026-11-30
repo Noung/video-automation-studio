@@ -19,6 +19,12 @@ Click Pick Element beside a selector field to open the project URL in a separate
 
 Advanced actions: Manual Pause waits for Resume in Studio, Wait for URL matches the full URL exactly, and Wait for Element waits for a visible selector. Both wait actions use a timeout in milliseconds (100–300000). Stop / Close cancels paused runs too.
 
+### Manual navigation (Windows)
+
+Install AutoHotkey v2 with `winget install --id AutoHotkey.AutoHotkey --exact`. Studio detects the standard per-user or Program Files installation; set AUTOHOTKEY_EXE for a custom path.
+
+Choose Manual Navigation in project settings, save and run. Studio opens a blank tab in the dedicated Chrome profile, identifies its window by a unique title, focuses the omnibox using Ctrl+L, types the URL and presses Enter. Do not switch windows or use the keyboard during this stage. Losing window focus stops the typing. Direct Access remains the default for existing projects. Manual navigation requires a visible interactive Windows desktop and must be tested there; it is not supported in headless mode.
+
 For SSO/MFA sites select Manual Login / MFA under Authentication Settings. Click Prepare Login Session, sign in yourself, and click Close Login Browser. Reopen to verify session reuse before recording. All projects share the dedicated local Chrome profile; do not store credentials or OTPs in scenario steps. The Studio does not verify authentication automatically or bypass MFA. Run `npm run test:auth` for the mock browser lifecycle test.
 
 Save a project, add ordered actions, then click Run Demo. The runner opens the project URL automatically. Click, type and scroll actions use CSS or Playwright selectors; select uses the option label; wait uses milliseconds. Navigate opens another URL, and press sends a supported keyboard key. Stop / Close cancels execution and closes the dedicated browser. The completed demo stays open until closed. Use a test account and review actions before running against live systems.

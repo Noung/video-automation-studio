@@ -25,18 +25,18 @@ app.use('/api',(req,res,next)=>{
   next();
 });
 async function save(req,res){
-  const {name,url,description='',steps=[],authMode='none'}=req.body||{};
+  const {name,url,description='',steps=[],authMode='none',navigationMode='direct'}=req.body||{};
   if(!['none','manual'].includes(authMode)||(authMode==='manual'&&!validAuthUrl(url)))return res.status(400).json({error:'Invalid authentication settings'});
   if(typeof name!=='string'||!name.trim()||name.length>150||typeof url!=='string'||typeof description!=='string'||!Array.isArray(steps)) return res.status(400).json({error:'Invalid project'});
   try {if(!['http:','https:','file:'].includes(new URL(url).protocol)) throw Error();} catch {return res.status(400).json({error:'URL ไม่ถูกต้อง'});}
-  try{validate({url,steps});}catch(e){return res.status(400).json({error:e.message});}
+  try{validate({url,steps,navigationMode});}catch(e){return res.status(400).json({error:e.message});}
   const id=req.params.id||randomUUID();
   if(!validId(id)) return res.sendStatus(400);
   await fs.mkdir(data,{recursive:true});
   let previous;
   if(req.params.id){try{previous=JSON.parse(await fs.readFile(file(id),'utf8'));}catch(e){if(e.code==='ENOENT')return res.sendStatus(404);throw e;}}
   const now=new Date().toISOString();
-  const project={id,name:name.trim(),url,description,steps,authMode,createdAt:previous?.createdAt||now,updatedAt:now};
+  const project={id,name:name.trim(),url,description,steps,authMode,navigationMode,createdAt:previous?.createdAt||now,updatedAt:now};
   const tmp=file(id)+'.'+randomUUID()+'.tmp';
   await fs.writeFile(tmp,JSON.stringify(project,null,2));
   await fs.rename(tmp,file(id));
