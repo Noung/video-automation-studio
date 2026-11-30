@@ -9,6 +9,10 @@ Run `npm run demo:local` to view the sample, or `npm run test:local` for the aut
 
 ## Current capabilities
 
+### Element Library (Phase 5.2)
+
+Each project has its own library. Open Element Library, add an element, name it, select its type, page/module, description and supported actions, then use Pick Element or enter a CSS selector. Add up to five optional fallback selectors, one per line. Save the project to persist the library. In a scenario step, choose an element matching its action to copy its primary and fallback selectors, or save an existing step target to the library. Editing a library entry does not retroactively change copied steps. The runner uses the first unique visible match in priority order and never retries a completed click or typing action. Older projects without a library remain compatible. Keep alternative selectors specific to the same target and verify them manually.
+
 ### AI provider settings (Phase 5.1)
 
 Open AI Provider Settings in Studio. Defaults: dotBLUE AI, https://ai.psu.blue/v1, PSU-LLM/psu-gemma, temperature 0.1, timeout 120 seconds. Enter your API key locally, use Test Connection to send a small chat completion request, then Save Settings. The test consumes provider usage. Node's built-in fetch implements the OpenAI-compatible Chat Completions request without an extra SDK. The settings file at `local-settings/ai.json` is excluded from Git, but is not encrypted at rest; protect access to your Windows account and workspace. The saved key is never returned by the settings API. Changing the endpoint requires a new key. Only HTTPS endpoints are accepted. Model IDs are entered manually. Run `npm run test:ai` for mock API tests.

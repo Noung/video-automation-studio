@@ -30,18 +30,18 @@ app.get('/api/ai/settings',async(req,res)=>{res.set('Cache-Control','no-store').
 app.put('/api/ai/settings',async(req,res)=>{try{res.json(await ai.save(req.body||{}));}catch{res.status(400).json({error:'Invalid settings or unable to save locally'});}});
 app.post('/api/ai/test',async(req,res)=>{try{res.json(await ai.test(req.body||{}));}catch(e){res.status(400).json({error:e.message});}});
 async function save(req,res){
-  const {name,url,description='',steps=[],authMode='none',navigationMode='direct'}=req.body||{};
+  const {name,url,description='',steps=[],authMode='none',navigationMode='direct',elements=[]}=req.body||{};
   if(!['none','manual'].includes(authMode)||(authMode==='manual'&&!validAuthUrl(url)))return res.status(400).json({error:'Invalid authentication settings'});
   if(typeof name!=='string'||!name.trim()||name.length>150||typeof url!=='string'||typeof description!=='string'||!Array.isArray(steps)) return res.status(400).json({error:'Invalid project'});
   try {if(!['http:','https:','file:'].includes(new URL(url).protocol)) throw Error();} catch {return res.status(400).json({error:'URL ไม่ถูกต้อง'});}
-  try{validate({url,steps,navigationMode});}catch(e){return res.status(400).json({error:e.message});}
+  try{validate({url,steps,navigationMode,elements});}catch(e){return res.status(400).json({error:e.message});}
   const id=req.params.id||randomUUID();
   if(!validId(id)) return res.sendStatus(400);
   await fs.mkdir(data,{recursive:true});
   let previous;
   if(req.params.id){try{previous=JSON.parse(await fs.readFile(file(id),'utf8'));}catch(e){if(e.code==='ENOENT')return res.sendStatus(404);throw e;}}
   const now=new Date().toISOString();
-  const project={id,name:name.trim(),url,description,steps,authMode,navigationMode,createdAt:previous?.createdAt||now,updatedAt:now};
+  const project={id,name:name.trim(),url,description,steps,authMode,navigationMode,elements,createdAt:previous?.createdAt||now,updatedAt:now};
   const tmp=file(id)+'.'+randomUUID()+'.tmp';
   await fs.writeFile(tmp,JSON.stringify(project,null,2));
   await fs.rename(tmp,file(id));

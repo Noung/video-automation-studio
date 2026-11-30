@@ -7,6 +7,8 @@ async function main(){
   const steps=[{action:'waitUrl',value:url,ms:1000},{action:'manualPause'},{action:'type',selector:'#name',value:'ทดสอบ'},{action:'type',selector:'#subject',value:'ระบบ'},{action:'type',selector:'#detail',value:'ทดสอบภาษาไทย'},{action:'click',selector:'button'},{action:'waitElement',selector:'#result',ms:1000},{action:'scroll',selector:'#result'},{action:'wait',ms:10}];
   assert.throws(()=>validate({url,steps:[{action:'wait',ms:-1}]}));
   assert.throws(()=>validate({url,steps:[],navigationMode:'unknown'}));
+  steps[2].fallbacks=['#name'];
+  steps[2].selector='#missing-dynamic-id';
   validate({url,steps:[],navigationMode:'manual'});
   const progress=[];
   let paused=0;

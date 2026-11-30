@@ -13,11 +13,17 @@ async function main(){
     assert.equal((await req('/')).status,200);
     assert.equal((await req('/vendor/vue/vue.global.prod.js')).status,200);
     assert.equal((await req('/vendor/bootstrap/css/bootstrap.min.css')).status,200);
-    const draft={name:'ทดสอบ',url:'https://example.com',steps:[]};
+    const element={id:require('node:crypto').randomUUID(),name:'ช่องข้อความ',selector:'#name',fallbacks:['input[name=name]'],type:'Input',description:'ช่องกรอกชื่อ',module:'Form',actions:['type']};
+    const draft={name:'ทดสอบ',url:'https://example.com',steps:[],elements:[element]};
     const created=await req('/api/projects','POST',draft);assert.equal(created.status,201);
     const p=await created.json();
+    assert.deepEqual(p.elements,[element]);
     assert.equal((await req('/api/projects/'+p.id,'PUT',{...draft,name:'แก้ไข'})).status,200);
     assert.equal((await (await req('/api/projects')).json())[0].name,'แก้ไข');
+    assert.deepEqual((await (await req('/api/projects')).json())[0].elements,[element]);
+    assert.equal((await req('/api/projects','POST',{...draft,elements:[element,element]})).status,400);
+    assert.equal((await req('/api/projects','POST',{...draft,elements:[{...element,actions:['navigate']}]})).status,400);
+    assert.equal((await req('/api/projects','POST',{...draft,elements:[],steps:[{action:'click',selector:'#name',fallbacks:['']}]})).status,400);
     assert.equal((await req('/api/projects','POST',{...draft,url:'javascript:alert(1)'})).status,400);
     assert.equal((await req('/api/projects/'+p.id,'DELETE')).status,200);
     assert.deepEqual(await (await req('/api/projects')).json(),[]);

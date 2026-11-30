@@ -1,14 +1,17 @@
 const {createDemo}=require('./demo-helper');
 const {launchDemoBrowser}=require('./demo-browser');
 const {manualNavigate}=require('./manual-navigation');
+const {validateElements,validFallbacks,resolveLocator}=require('./element-library');
 const actions=['navigate','click','type','scroll','select','press','wait','manualPause','waitUrl','waitElement'];
 function validUrl(value){try{return ['http:','https:','file:'].includes(new URL(value).protocol);}catch{return false;}}
 function validate(project){
+  validateElements(project.elements??[]);
   if(!['direct','manual'].includes(project.navigationMode??'direct'))throw Error('Invalid navigation mode');
   if(!validUrl(project.url)||!Array.isArray(project.steps)||project.steps.length>200)throw Error('Invalid scenario');
   for(const [i,s] of project.steps.entries()){
     const fail=()=>{throw Error('Invalid step '+(i+1));};
     if(!s||!actions.includes(s.action))fail();
+    if(s.fallbacks!==undefined&&!validFallbacks(s.fallbacks))fail();
     if(['click','type','scroll','select','waitElement'].includes(s.action)&&(typeof s.selector!=='string'||!s.selector.trim()||s.selector.length>2000))fail();
     if(['type','select','press','navigate'].includes(s.action)&&(typeof s.value!=='string'||s.value.length>10000))fail();
     if(s.action==='navigate'&&!validUrl(s.value))fail();
@@ -46,7 +49,7 @@ async function runScenario(project,{headless=false,onStep=()=>{},onPause=async()
     for(const [i,s] of project.steps.entries()){
       if(signal?.aborted)throw Error('Stopped');
       onStep(i+1);
-      const locator=s.selector?page.locator(s.selector):null;
+      const locator=['click','type','scroll','select','waitElement'].includes(s.action)?await resolveLocator(page,s.selector,s.fallbacks??[],s.action==='waitElement'?s.ms:10000):null;
       switch(s.action){
         case 'navigate':await navigate(s.value);break;
         case 'click':await demo.click(locator);break;
