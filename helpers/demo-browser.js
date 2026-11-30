@@ -13,8 +13,16 @@ async function launchDemoBrowser({headless=false, viewport=null, blankStart=fals
     }), {flag:'wx'}).catch(error=>{if(error.code!=='EEXIST') throw error;});
     const context = await chromium.launchPersistentContext(profile, {
       channel:'chrome', headless, viewport, colorScheme:'light', locale:'th-TH', chromiumSandbox:true,
-      args:['--disable-features=WebContentsForceDark,Translate','--disable-translate',...(!headless?['--start-maximized']:[]),...(blankStart?['--new-window','about:blank']:[])]
+      args:['--disable-features=WebContentsForceDark,Translate','--disable-translate',...(!headless?['--start-maximized']:[])]
     });
+    if(blankStart){
+      try{
+        const page=context.pages().find(p=>p.url()==='about:blank')||await context.newPage();
+        await page.goto('about:blank');
+        await page.bringToFront();
+        for(const other of context.pages())if(other!==page)await other.close();
+      }catch(error){await context.close();throw error;}
+    }
     return {context, close: async () => {
       try { await context.close(); } finally { if(headless) await fs.rm(profile,{recursive:true,force:true,maxRetries:3,retryDelay:200}); }
     }};
