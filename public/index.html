@@ -47,7 +47,8 @@
 <p class="small text-secondary mb-2">คลังองค์ประกอบสำหรับโปรเจกต์นี้ ใช้ซ้ำใน Scenario และเตรียม Context สำหรับ AI</p>
 <div v-show="libraryOpen">
 <div class="d-flex gap-2 mb-3"><input class="form-control" v-model="librarySearch" placeholder="ค้นหาชื่อ โมดูล หรือ Selector" aria-label="ค้นหาองค์ประกอบ"><button type="button" class="btn btn-outline-primary text-nowrap" @click="librarySearch='';addElement()">+ เพิ่ม</button></div>
-<div v-for="(e,i) in draft.elements" v-show="(e.name+' '+e.module+' '+e.selector+' '+e.description).toLowerCase().includes(librarySearch.toLowerCase())" :key="e.id" class="border rounded bg-light p-3 mb-2">
+<div v-if="!draft.elements.length" class="small text-secondary mb-3">ยังไม่มีองค์ประกอบในคลัง กด + เพิ่ม หรือ + เก็บในคลัง จากขั้นตอนสาธิต</div>
+<div v-for="(e,i) in draft.elements" v-show="(e.name+' '+e.module+' '+e.selector+' '+e.description).toLowerCase().includes(librarySearch.toLowerCase())" :key="e.id" :id="'element-'+e.id" class="border rounded bg-light p-3 mb-2">
 <div class="d-flex justify-content-between align-items-center mb-2"><strong>{{e.name||'องค์ประกอบใหม่'}}</strong><button type="button" class="btn btn-sm btn-outline-danger" @click="draft.elements.splice(i,1)">ลบ</button></div>
 <label class="form-label small d-block">ชื่อองค์ประกอบ<input class="form-control" v-model="e.name" maxlength="150" required></label>
 <div class="row g-2"><div class="col-sm-6"><label class="form-label small d-block">Element Type<select class="form-select" v-model="e.type"><option v-for="t in elementTypes">{{t}}</option></select></label></div><div class="col-sm-6"><label class="form-label small d-block">Page / Module<input class="form-control" v-model="e.module" maxlength="150"></label></div></div>
@@ -57,7 +58,9 @@
 <label class="form-label small d-block">Fallback Selectors (ไม่เกิน 5 บรรทัด)<textarea class="form-control" rows="2" :value="(e.fallbacks||[]).join('\n')" @change="setFallbacks(e,$event.target.value)"></textarea></label>
 <div class="small fw-semibold mb-1">Supported Actions</div><div class="d-flex flex-wrap gap-2"><label v-for="a in elementActions" class="form-check-label small"><input type="checkbox" class="form-check-input me-1" :value="a" v-model="e.actions">{{actions[a]}}</label></div>
 </div>
-<p class="small text-secondary mb-0">บันทึกโปรเจกต์เพื่อเก็บคลัง การนำไปใช้จะคัดลอก Selector ลงขั้นตอน ไม่เปลี่ยนขั้นตอนเดิมอัตโนมัติ</p>
+<button type="button" class="btn btn-primary btn-sm mt-2" :disabled="busy||pendingPick" @click="saveLibrary">บันทึกคลัง ({{draft.elements.length}} รายการ)</button>
+<div v-if="message" class="small mt-2" :class="failed?'text-danger':'text-success'" role="status">{{message}}</div>
+<p class="small text-secondary mt-2 mb-0">สำหรับโปรเจกต์ที่บันทึกแล้ว ปุ่มนี้บันทึกเฉพาะคลัง ส่วนการนำไปใช้จะคัดลอก Selector ลงขั้นตอน ไม่เปลี่ยนขั้นตอนเดิมอัตโนมัติ</p>
 </div></div>
 <div class="border rounded p-3 mb-4">
 <div class="d-flex align-items-center justify-content-between mb-2"><strong>ขั้นตอนสาธิต ({{draft.steps.length}})</strong><button type="button" class="btn btn-sm btn-outline-primary" @click="addStep">+ เพิ่มขั้นตอน</button></div>

@@ -6,7 +6,25 @@ Vue.createApp({
     addElement(){this.draft.elements.push({id:crypto.randomUUID(),name:'',selector:'',fallbacks:[],type:'Button',description:'',module:'',actions:['click']});},
     useElement(s,id){const e=this.draft.elements.find(e=>e.id===id&&e.actions.includes(s.action));if(e){s.selector=e.selector;s.fallbacks=[...(e.fallbacks||[])];}},
     setFallbacks(target,value){target.fallbacks=value.split('\n').map(s=>s.trim()).filter(Boolean);},
-    saveElementFromStep(s){this.draft.elements.push({id:crypto.randomUUID(),name:'',selector:s.selector,fallbacks:[...(s.fallbacks||[])],type:'Other',description:'',module:'',actions:[s.action]});this.libraryOpen=true;},
+    saveElementFromStep(s){
+      const existing=this.draft.elements.find(e=>e.selector===s.selector&&JSON.stringify(e.fallbacks||[])===JSON.stringify(s.fallbacks||[]));
+      const id=existing?.id||crypto.randomUUID();
+      if(existing){if(!existing.actions.includes(s.action))existing.actions.push(s.action);}
+      else this.draft.elements.push({id,name:'องค์ประกอบขั้นตอน '+(this.draft.steps.indexOf(s)+1)+' — '+this.actions[s.action],selector:s.selector,fallbacks:[...(s.fallbacks||[])],type:s.action==='type'?'Input':s.action==='select'?'Dropdown':'Other',description:'',module:'',actions:[s.action]});
+      this.librarySearch='';this.libraryOpen=true;
+      this.notify('เพิ่มองค์ประกอบในคลังฉบับร่างแล้ว กรุณากดบันทึกคลัง');
+      this.$nextTick(()=>document.getElementById('element-'+id)?.scrollIntoView({behavior:'smooth',block:'center'}));
+    },
+    async saveLibrary(){
+      if(!this.draft.id){await this.save();return;}
+      if(this.busy||this.pendingPick)return;
+      const draft=this.draft;this.busy=true;
+      try{
+        const p=await this.request('/api/projects/'+draft.id+'/elements',{method:'PUT',body:JSON.stringify({elements:draft.elements,url:draft.url})});
+        await this.load();
+        if(this.draft===draft)this.notify('บันทึกคลังสำเร็จ ('+p.elements.length+' รายการ)');
+      }catch(e){this.notify(e.message,true);}finally{this.busy=false;}
+    },
     async openAI(){this.aiOpen=true;this.aiMessage='';try{this.ai={...await this.request('/api/ai/settings'),apiKey:'',clearKey:false};}catch(e){this.aiMessage=e.message;this.aiFailed=true;}},
     async saveAI(){this.aiBusy=true;this.aiMessage='';try{this.ai={...await this.request('/api/ai/settings',{method:'PUT',body:JSON.stringify(this.ai)}),apiKey:'',clearKey:false};this.aiMessage='บันทึกการตั้งค่าแล้ว';this.aiFailed=false;}catch(e){this.aiMessage=e.message;this.aiFailed=true;}finally{this.aiBusy=false;}},
     async testAI(){this.aiBusy=true;this.aiMessage='';try{const r=await this.request('/api/ai/test',{method:'POST',body:JSON.stringify(this.ai)});this.aiMessage='เชื่อมต่อสำเร็จ · '+r.model+' · '+(r.elapsedMs/1000).toFixed(2)+' วินาที';this.aiFailed=false;}catch(e){this.aiMessage=e.message;this.aiFailed=true;}finally{this.aiBusy=false;}},

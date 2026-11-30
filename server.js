@@ -5,6 +5,7 @@ const {randomUUID} = require('node:crypto');
 const {validate,runScenario}=require('./helpers/scenario');
 const {prepareLogin,validAuthUrl}=require('./helpers/auth-session');
 const {pickElement}=require('./helpers/element-picker');
+const {validateElements}=require('./helpers/element-library');
 const {createAIProvider}=require('./helpers/ai-provider');
 const app = express();
 const root = __dirname;
@@ -49,6 +50,20 @@ async function save(req,res){
 }
 app.post('/api/projects',save);
 app.put('/api/projects/:id',save);
+app.put('/api/projects/:id/elements',async(req,res)=>{
+  const id=req.params.id;
+  if(!validId(id))return res.sendStatus(400);
+  const {elements,url}=req.body||{};
+  try{validateElements(elements);}catch(e){return res.status(400).json({error:e.message});}
+  let project;
+  try{project=JSON.parse(await fs.readFile(file(id),'utf8'));}catch(e){if(e.code==='ENOENT')return res.sendStatus(404);throw e;}
+  if(project.url!==url)return res.status(400).json({error:'URL เปลี่ยนแปลง กรุณาบันทึกโปรเจกต์ก่อนบันทึกคลัง'});
+  project.elements=elements;project.updatedAt=new Date().toISOString();
+  const tmp=file(id)+'.'+randomUUID()+'.tmp';
+  try{await fs.writeFile(tmp,JSON.stringify(project,null,2));await fs.rename(tmp,file(id));}
+  finally{await fs.rm(tmp,{force:true}).catch(()=>{});}
+  res.json(project);
+});
 let run={status:'idle',step:0,error:null}, controller=null, resumePause=null;
 app.get('/api/run',(req,res)=>res.json(run));
 app.post('/api/picker',(req,res)=>{

@@ -21,6 +21,11 @@ async function main(){
     assert.equal((await req('/api/projects/'+p.id,'PUT',{...draft,name:'แก้ไข'})).status,200);
     assert.equal((await (await req('/api/projects')).json())[0].name,'แก้ไข');
     assert.deepEqual((await (await req('/api/projects')).json())[0].elements,[element]);
+    const library=await req('/api/projects/'+p.id+'/elements','PUT',{url:draft.url,elements:[{...element,name:'ชื่อใหม่'}]});
+    assert.equal(library.status,200);
+    assert.equal((await library.json()).name,'แก้ไข');
+    assert.equal((await (await req('/api/projects')).json())[0].elements[0].name,'ชื่อใหม่');
+    assert.equal((await req('/api/projects/'+p.id+'/elements','PUT',{url:'https://other.example',elements:[]})).status,400);
     assert.equal((await req('/api/projects','POST',{...draft,elements:[element,element]})).status,400);
     assert.equal((await req('/api/projects','POST',{...draft,elements:[{...element,actions:['navigate']}]})).status,400);
     assert.equal((await req('/api/projects','POST',{...draft,elements:[],steps:[{action:'click',selector:'#name',fallbacks:['']}]})).status,400);
