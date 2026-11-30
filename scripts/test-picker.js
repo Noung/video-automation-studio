@@ -17,12 +17,13 @@ async function main(){
         assert.equal(await page.locator('#name').inputValue(),'navigation mode');
         await toggle.click();
         assert.match(await toggle.textContent(),/^Picker Mode/);
-        await page.locator('#name').click();
+        await page.locator('#name').evaluate(el=>{el.id=':r17:';el.setAttribute('data-testid','stable-name');});
+        await page.locator('[data-testid=stable-name]').click();
       })();
       task.catch(error=>{console.error(error);controller.abort();});
     }});
-    assert.equal(result,'#name');
-    console.log('PASS: real browser picker returns unique CSS selector');
+    assert.equal(result,'input[data-testid=stable-name]');
+    console.log('PASS: picker ignores React dynamic ID and returns stable attribute selector');
   }finally{clearTimeout(timeout);}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

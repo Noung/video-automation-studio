@@ -8,10 +8,10 @@ function installPicker(){
   const unique=s=>{try{return document.querySelectorAll(s).length===1;}catch{return false;}};
   function selector(el){
     const tag=el.localName;
-    if(el.id&&!/\d{4,}|^[a-f0-9-]{20,}$/i.test(el.id)){
+    if(el.id&&!/\d{4,}|^[a-f0-9-]{20,}$|^:.*:$|^_r_.*_$|^(radix|react-aria|headlessui|mui)[-_:]/i.test(el.id)){
       const s='#'+esc(el.id);if(unique(s))return s;
     }
-    for(const attr of ['data-testid','data-test','data-qa','name','aria-label','placeholder']){
+    for(const attr of ['data-testid','data-test','data-qa','name','aria-label','placeholder','title','role','contenteditable']){
       const v=el.getAttribute(attr);
       if(v&&v.length<120){const s=tag+'['+attr+'='+esc(v)+']';if(unique(s))return s;}
     }

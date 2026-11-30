@@ -89,7 +89,7 @@ app.post('/api/run',async(req,res)=>{
     resumePause=finish;run.status='paused';signal.addEventListener('abort',finish,{once:true});if(signal.aborted)finish();
   }),onStep:step=>{if(step==='finished')run.status='finished';else run.step=step;}})
     .then(()=>{run.status=signal.aborted?'stopped':'completed';})
-    .catch(e=>{run.status=signal.aborted?'stopped':'failed';run.error=signal.aborted?null:String(e.message).slice(0,500);})
+    .catch(e=>{run.status=signal.aborted?'stopped':'failed';run.error=signal.aborted?null:String(e.message).replace(/\x1b\[[0-9;]*m/g,'').slice(0,500);})
     .finally(()=>{controller=null;});
 });
 app.post('/api/run/stop',(req,res)=>{controller?.abort();res.json({ok:true});});
