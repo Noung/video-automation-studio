@@ -13,13 +13,19 @@ Start the local Studio with `npm start`, then open http://127.0.0.1:3210.
 Projects can be created, edited, duplicated, searched and deleted. Data is stored locally in `projects/` and excluded from Git.
 Run `npm run test:studio` to test the project API.
 
+### Scenario editor
+
+Save a project, add ordered actions, then click Run Demo. The runner opens the project URL automatically. Click, type and scroll actions use CSS or Playwright selectors; select uses the option label; wait uses milliseconds. Navigate opens another URL, and press sends a supported keyboard key. Stop / Close cancels execution and closes the dedicated browser. The completed demo stays open until closed. Use a test account and review actions before running against live systems.
+
+Try the local fixture at `file:///D:/Video-Automation/fixtures/demo-form.html` with selectors `#name`, `#subject`, `#detail`, `button`, and `#result`. Run `npm run test:scenario` for the headless integration test.
+
 - Smooth cursor, click ripple, Thai grapheme typing and scrolling.
 - Dedicated persistent Chrome profile, translation disabled, sandbox enabled.
 - Direct navigation and page preparation.
 
 ## Roadmap
 
-- Scenario step editor and demo runner in the local Studio.
+- Visual element picker and AI-assisted scenario import.
 - Manual address-bar navigation via Windows automation.
 - AI-assisted script creation and OBS recording workflow.
 

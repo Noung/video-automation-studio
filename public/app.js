@@ -1,8 +1,13 @@
 const blank=()=>({id:null,name:'',url:'',description:'',steps:[]});
 Vue.createApp({
-  data(){return{projects:[],draft:blank(),search:'',message:'',failed:false,busy:false};},
+  data(){return{projects:[],draft:blank(),search:'',message:'',failed:false,busy:false,run:{status:'idle'},actions:{navigate:'เปิดเว็บไซต์',click:'คลิก',type:'พิมพ์ข้อความ',scroll:'เลื่อนไปยังองค์ประกอบ',select:'เลือก Dropdown',press:'กดปุ่ม',wait:'หยุดรอ'}};},
   computed:{filtered(){const q=this.search.toLowerCase();return this.projects.filter(p=>(p.name+' '+p.url).toLowerCase().includes(q));}},
   methods:{
+    addStep(){this.draft.steps.push({action:'click',selector:'',value:'',ms:1000});},
+    moveStep(i,d){const j=i+d;if(j<0||j>=this.draft.steps.length)return;const [s]=this.draft.steps.splice(i,1);this.draft.steps.splice(j,0,s);},
+    async refreshRun(){try{this.run=await this.request('/api/run');}catch{}},
+    async startRun(){if(!this.draft.id)return;if(!confirm('บันทึกโปรเจกต์และเริ่มสาธิต? ขั้นตอนอาจส่งข้อมูลไปยังเว็บไซต์จริง'))return;await this.save();if(this.failed)return;try{this.run=await this.request('/api/run',{method:'POST',body:JSON.stringify({id:this.draft.id})});}catch(e){this.notify(e.message,true);}},
+    async stopRun(){try{await this.request('/api/run/stop',{method:'POST',body:'{}'});await this.refreshRun();}catch(e){this.notify(e.message,true);}},
     async request(url,options={}){const r=await fetch(url,{...options,headers:{'Content-Type':'application/json'}});if(!r.ok){let e;try{e=await r.json();}catch{}throw Error(e?.error||'HTTP '+r.status);}return r.json();},
     notify(message,failed=false){this.message=message;this.failed=failed;},
     async load(){try{this.projects=await this.request('/api/projects');}catch(e){this.notify(e.message,true);}},
@@ -11,5 +16,5 @@ Vue.createApp({
     duplicate(p){this.edit(p);this.draft.id=null;this.draft.name+=' (สำเนา)';},
     async save(){this.busy=true;try{const id=this.draft.id;const p=await this.request('/api/projects'+(id?'/'+id:''),{method:id?'PUT':'POST',body:JSON.stringify(this.draft)});this.edit(p);await this.load();this.notify('บันทึกโปรเจกต์สำเร็จ');}catch(e){this.notify(e.message,true);}finally{this.busy=false;}},
     async remove(p){if(!confirm('ลบโปรเจกต์ '+p.name+' ?'))return;try{await this.request('/api/projects/'+p.id,{method:'DELETE'});if(this.draft.id===p.id)this.create();await this.load();this.notify('ลบโปรเจกต์แล้ว');}catch(e){this.notify(e.message,true);}}
-  },mounted(){this.load();}
+  },mounted(){this.load();this.refreshRun();this.poll=setInterval(()=>this.refreshRun(),1000);},beforeUnmount(){clearInterval(this.poll);}
 }).mount('#app');

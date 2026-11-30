@@ -9,6 +9,7 @@
     "setup:browser": "node scripts/setup-browser.js",
     "start": "node server.js",
     "test:studio": "node scripts/test-studio.js",
+    "test:scenario": "node scripts/test-scenario.js",
     "test:local": "node scripts/demo-local.js --test",
     "test": "echo \"Error: no test specified\" && exit 1"
   },

@@ -1,0 +1,49 @@
+const {createDemo}=require('./demo-helper');
+const {launchDemoBrowser}=require('./demo-browser');
+const actions=['navigate','click','type','scroll','select','press','wait'];
+function validUrl(value){try{return ['http:','https:','file:'].includes(new URL(value).protocol);}catch{return false;}}
+function validate(project){
+  if(!validUrl(project.url)||!Array.isArray(project.steps)||project.steps.length>200)throw Error('Invalid scenario');
+  for(const [i,s] of project.steps.entries()){
+    const fail=()=>{throw Error('Invalid step '+(i+1));};
+    if(!s||!actions.includes(s.action))fail();
+    if(['click','type','scroll','select'].includes(s.action)&&(typeof s.selector!=='string'||!s.selector.trim()||s.selector.length>2000))fail();
+    if(['type','select','press','navigate'].includes(s.action)&&(typeof s.value!=='string'||s.value.length>10000))fail();
+    if(s.action==='navigate'&&!validUrl(s.value))fail();
+    if(s.action==='press'&&!/^(Enter|Tab|Escape|Backspace|Delete|Arrow(Up|Down|Left|Right)|Home|End|Space)$/.test(s.value))fail();
+    if(s.action==='wait'&&(!Number.isInteger(s.ms)||s.ms<0||s.ms>60000))fail();
+  }
+}
+async function runScenario(project,{headless=false,onStep=()=>{},signal,keepOpen=false}={}){
+  validate(project);
+  const browser=await launchDemoBrowser({headless,viewport:headless?{width:1280,height:720}:null});
+  let closing;
+  const close=()=>closing||(closing=browser.close());
+  const abort=()=>{close().catch(()=>{});};
+  signal?.addEventListener('abort',abort,{once:true});
+  try{
+    if(signal?.aborted)throw Error('Stopped');
+    const page=browser.context.pages()[0]||await browser.context.newPage();
+    page.setDefaultTimeout(10000);page.setDefaultNavigationTimeout(30000);
+    const demo=await createDemo(page,headless?{typingDelay:1,moveDuration:32}:{});
+    const navigate=async url=>{await page.goto(url,{waitUntil:'domcontentloaded'});await demo.preparePage({waitMs:headless?10:2000});};
+    await navigate(project.url);
+    for(const [i,s] of project.steps.entries()){
+      if(signal?.aborted)throw Error('Stopped');
+      onStep(i+1);
+      const locator=s.selector?page.locator(s.selector):null;
+      switch(s.action){
+        case 'navigate':await navigate(s.value);break;
+        case 'click':await demo.click(locator);break;
+        case 'type':await demo.type(locator,s.value);break;
+        case 'scroll':await demo.scrollTo(locator);break;
+        case 'select':await demo.scrollTo(locator);await locator.selectOption({label:s.value});break;
+        case 'press':await page.keyboard.press(s.value);break;
+        case 'wait':await demo.pause(s.ms);break;
+      }
+    }
+    if(keepOpen&&!signal?.aborted){onStep('finished');await new Promise(resolve=>{browser.context.once('close',resolve);signal?.addEventListener('abort',resolve,{once:true});});}
+    return true;
+  }finally{signal?.removeEventListener('abort',abort);await close();}
+}
+module.exports={validate,runScenario};

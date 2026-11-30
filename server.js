@@ -2,6 +2,7 @@ const express = require('express');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const {randomUUID} = require('node:crypto');
+const {validate,runScenario}=require('./helpers/scenario');
 const app = express();
 const root = __dirname;
 const data = process.env.VIDEO_PROJECTS_DIR || path.join(root,'projects');
@@ -25,6 +26,7 @@ async function save(req,res){
   const {name,url,description='',steps=[]}=req.body||{};
   if(typeof name!=='string'||!name.trim()||name.length>150||typeof url!=='string'||typeof description!=='string'||!Array.isArray(steps)) return res.status(400).json({error:'Invalid project'});
   try {if(!['http:','https:','file:'].includes(new URL(url).protocol)) throw Error();} catch {return res.status(400).json({error:'URL ไม่ถูกต้อง'});}
+  try{validate({url,steps});}catch(e){return res.status(400).json({error:e.message});}
   const id=req.params.id||randomUUID();
   if(!validId(id)) return res.sendStatus(400);
   await fs.mkdir(data,{recursive:true});
@@ -39,6 +41,25 @@ async function save(req,res){
 }
 app.post('/api/projects',save);
 app.put('/api/projects/:id',save);
+let run={status:'idle',step:0,error:null}, controller=null;
+app.get('/api/run',(req,res)=>res.json(run));
+app.post('/api/run',async(req,res)=>{
+  if(controller)return res.status(409).json({error:'Demo already running'});
+  const id=req.body?.id;
+  if(typeof id!=='string'||!validId(id))return res.sendStatus(400);
+  let project;
+  try{project=JSON.parse(await fs.readFile(file(id),'utf8'));validate(project);}catch(e){return res.status(400).json({error:e.message});}
+  if(controller)return res.status(409).json({error:'Demo already running'});
+  controller=new AbortController();
+  const signal=controller.signal;
+  run={status:'running',step:0,total:project.steps.length,error:null};
+  res.status(202).json(run);
+  runScenario(project,{signal,keepOpen:true,onStep:step=>{if(step==='finished')run.status='finished';else run.step=step;}})
+    .then(()=>{run.status=signal.aborted?'stopped':'completed';})
+    .catch(e=>{run.status=signal.aborted?'stopped':'failed';run.error=signal.aborted?null:String(e.message).slice(0,500);})
+    .finally(()=>{controller=null;});
+});
+app.post('/api/run/stop',(req,res)=>{controller?.abort();res.json({ok:true});});
 app.delete('/api/projects/:id',async(req,res)=>{
   if(!validId(req.params.id))return res.sendStatus(400);
   try{await fs.unlink(file(req.params.id));res.json({ok:true});}catch(e){if(e.code==='ENOENT')return res.sendStatus(404);throw e;}
