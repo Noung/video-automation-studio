@@ -20,20 +20,27 @@ function validate(project){
 }
 async function runScenario(project,{headless=false,onStep=()=>{},onPause=async()=>{throw Error('Manual pause requires a controller');},signal,keepOpen=false}={}){
   validate(project);
-  const browser=await launchDemoBrowser({headless,viewport:headless?{width:1280,height:720}:null});
+  const browser=await launchDemoBrowser({headless,viewport:headless?{width:1280,height:720}:null,blankStart:project.navigationMode==='manual'});
   let closing;
   const close=()=>closing||(closing=browser.close());
   const abort=()=>{close().catch(()=>{});};
   signal?.addEventListener('abort',abort,{once:true});
   try{
     if(signal?.aborted)throw Error('Stopped');
-    const page=browser.context.pages()[0]||await browser.context.newPage();
+    const page=(project.navigationMode==='manual'?browser.context.pages().find(p=>p.url()==='about:blank'):browser.context.pages()[0])||await browser.context.newPage();
+    if(project.navigationMode==='manual'){
+      await page.goto('about:blank');
+      await page.bringToFront();
+      for(const other of browser.context.pages())if(other!==page)await other.close();
+    }
     page.setDefaultTimeout(10000);page.setDefaultNavigationTimeout(30000);
-    const demo=await createDemo(page,headless?{typingDelay:1,moveDuration:32}:{});
+    let demo;
+    if(project.navigationMode!=='manual')demo=await createDemo(page,headless?{typingDelay:1,moveDuration:32}:{});
     const navigate=async url=>{await page.goto(url,{waitUntil:'domcontentloaded'});await demo.preparePage({waitMs:headless?10:2000});};
     if(project.navigationMode==='manual'){
       if(headless)throw Error('Manual navigation requires visible Chrome');
       await manualNavigate(page,project.url,{signal});
+      demo=await createDemo(page);
       await demo.preparePage();
     }else await navigate(project.url);
     for(const [i,s] of project.steps.entries()){

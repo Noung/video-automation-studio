@@ -13,16 +13,21 @@ WinActivate window
 if !WinWaitActive(window, , 5)
     ExitApp 4
 ; Ctrl+L targets the native omnibox without guessing DPI-dependent coordinates.
+Sleep 2000
+if !WinActive(window)
+    ExitApp 5
 Send "^l"
+Send "^a"
+Send "{Backspace}"
 Sleep 600
 Loop Parse url
 {
     if !WinActive(window)
         ExitApp 5
     SendText A_LoopField
-    Sleep 65
+    Sleep 120
 }
-Sleep 900
+Sleep 1500
 if !WinActive(window)
     ExitApp 5
 Send "{Enter}"

@@ -3,7 +3,7 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 
-async function launchDemoBrowser({headless=false, viewport=null} = {}) {
+async function launchDemoBrowser({headless=false, viewport=null, blankStart=false} = {}) {
   const profile = headless ? await fs.mkdtemp(path.join(os.tmpdir(), 'video-demo-')) : path.resolve(__dirname,'../chrome-profile');
   try {
     await fs.mkdir(path.join(profile,'Default'), {recursive:true});
@@ -13,7 +13,7 @@ async function launchDemoBrowser({headless=false, viewport=null} = {}) {
     }), {flag:'wx'}).catch(error=>{if(error.code!=='EEXIST') throw error;});
     const context = await chromium.launchPersistentContext(profile, {
       channel:'chrome', headless, viewport, colorScheme:'light', locale:'th-TH', chromiumSandbox:true,
-      args:['--disable-features=WebContentsForceDark,Translate','--disable-translate',...(!headless?['--start-maximized']:[])]
+      args:['--disable-features=WebContentsForceDark,Translate','--disable-translate',...(!headless?['--start-maximized']:[]),...(blankStart?['--new-window','about:blank']:[])]
     });
     return {context, close: async () => {
       try { await context.close(); } finally { if(headless) await fs.rm(profile,{recursive:true,force:true,maxRetries:3,retryDelay:200}); }
