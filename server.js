@@ -3,6 +3,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const {randomUUID} = require('node:crypto');
 const {validate,runScenario}=require('./helpers/scenario');
+const {prepareLogin,validAuthUrl}=require('./helpers/auth-session');
 const app = express();
 const root = __dirname;
 const data = process.env.VIDEO_PROJECTS_DIR || path.join(root,'projects');
@@ -23,7 +24,8 @@ app.use('/api',(req,res,next)=>{
   next();
 });
 async function save(req,res){
-  const {name,url,description='',steps=[]}=req.body||{};
+  const {name,url,description='',steps=[],authMode='none'}=req.body||{};
+  if(!['none','manual'].includes(authMode)||(authMode==='manual'&&!validAuthUrl(url)))return res.status(400).json({error:'Invalid authentication settings'});
   if(typeof name!=='string'||!name.trim()||name.length>150||typeof url!=='string'||typeof description!=='string'||!Array.isArray(steps)) return res.status(400).json({error:'Invalid project'});
   try {if(!['http:','https:','file:'].includes(new URL(url).protocol)) throw Error();} catch {return res.status(400).json({error:'URL ไม่ถูกต้อง'});}
   try{validate({url,steps});}catch(e){return res.status(400).json({error:e.message});}
@@ -33,7 +35,7 @@ async function save(req,res){
   let previous;
   if(req.params.id){try{previous=JSON.parse(await fs.readFile(file(id),'utf8'));}catch(e){if(e.code==='ENOENT')return res.sendStatus(404);throw e;}}
   const now=new Date().toISOString();
-  const project={id,name:name.trim(),url,description,steps,createdAt:previous?.createdAt||now,updatedAt:now};
+  const project={id,name:name.trim(),url,description,steps,authMode,createdAt:previous?.createdAt||now,updatedAt:now};
   const tmp=file(id)+'.'+randomUUID()+'.tmp';
   await fs.writeFile(tmp,JSON.stringify(project,null,2));
   await fs.rename(tmp,file(id));
@@ -43,6 +45,19 @@ app.post('/api/projects',save);
 app.put('/api/projects/:id',save);
 let run={status:'idle',step:0,error:null}, controller=null;
 app.get('/api/run',(req,res)=>res.json(run));
+app.post('/api/auth/prepare',(req,res)=>{
+  if(controller)return res.status(409).json({error:'Browser already in use'});
+  const url=req.body?.url;
+  if(!validAuthUrl(url))return res.status(400).json({error:'Login URL must be HTTP or HTTPS'});
+  controller=new AbortController();
+  const signal=controller.signal;
+  run={status:'auth-opening',step:0,error:null};
+  res.status(202).json(run);
+  prepareLogin(url,{signal,onReady:()=>{run.status='auth-ready';}})
+    .then(()=>{run.status='auth-closed';})
+    .catch(()=>{run.status=signal.aborted?'auth-closed':'failed';run.error=signal.aborted?null:'Could not open login browser. Close other demo Chrome windows and retry.';})
+    .finally(()=>{controller=null;});
+});
 app.post('/api/run',async(req,res)=>{
   if(controller)return res.status(409).json({error:'Demo already running'});
   const id=req.body?.id;
