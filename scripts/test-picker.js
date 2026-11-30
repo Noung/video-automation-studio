@@ -10,13 +10,16 @@ async function main(){
   try{
     const result=await pickElement(url,{headless:true,signal:controller.signal,onReady:page=>{
       task=(async()=>{
-        await page.keyboard.press('Alt+p');
+        const toggle=page.locator('#studio-picker-toggle');
+        await toggle.click();
+        assert.match(await toggle.textContent(),/^Navigation Mode/);
         await page.locator('#name').fill('navigation mode');
         assert.equal(await page.locator('#name').inputValue(),'navigation mode');
-        await page.keyboard.press('Alt+p');
+        await toggle.click();
+        assert.match(await toggle.textContent(),/^Picker Mode/);
         await page.locator('#name').click();
       })();
-      task.catch(()=>{});
+      task.catch(error=>{console.error(error);controller.abort();});
     }});
     assert.equal(result,'#name');
     console.log('PASS: real browser picker returns unique CSS selector');

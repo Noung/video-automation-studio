@@ -26,20 +26,34 @@ function installPicker(){
   }
   const overlay=document.createElement('div');
   overlay.style.cssText='position:fixed;pointer-events:none;z-index:2147483647;border:2px solid #2563eb;background:#2563eb18;display:none;box-sizing:border-box';
-  const badge=document.createElement('div');
-  badge.textContent='Picker Mode · Click to select · Alt+P to navigate · Esc to cancel';
-  badge.style.cssText='position:fixed;top:8px;right:8px;z-index:2147483647;background:#173b70;color:white;padding:9px 12px;border-radius:6px;font:14px sans-serif;pointer-events:none';
+  const badge=document.createElement('button');
+  badge.id='studio-picker-toggle';
+  badge.type='button';
+  badge.textContent='Picker Mode | Switch to Navigation';
+  badge.style.cssText='all:initial;position:fixed;top:8px;right:8px;z-index:2147483647;background:#173b70;color:white;padding:10px 14px;border-radius:6px;font:14px sans-serif;pointer-events:auto;cursor:pointer;border:1px solid white;box-shadow:0 2px 8px #0005';
   document.documentElement.append(overlay,badge);
   const target=e=>e.target instanceof Element?e.target.closest('button,a,input,textarea,select,[role=button],[contenteditable=true]')||e.target:null;
   let picked=false,active=true;
+  const isControl=e=>e.composedPath().includes(badge);
+  function toggle(){
+    if(picked)return;
+    active=!active;overlay.style.display='none';
+    badge.textContent=active?'Picker Mode | Switch to Navigation':'Navigation Mode | Switch to Picker';
+    badge.style.background=active?'#173b70':'#166534';
+  }
   window.addEventListener('pointermove',e=>{
+    if(isControl(e)){overlay.style.display='none';return;}
     const el=target(e);if(!el||picked||!active)return;
     const r=el.getBoundingClientRect();
     Object.assign(overlay.style,{display:'block',left:r.x+'px',top:r.y+'px',width:r.width+'px',height:r.height+'px'});
   },true);
   function block(e){e.preventDefault();e.stopImmediatePropagation();}
-  for(const name of ['pointerup','mousedown','mouseup','click','dblclick','contextmenu'])window.addEventListener(name,e=>{if(active)block(e);},true);
+  for(const name of ['pointerup','mousedown','mouseup','click','dblclick','contextmenu'])window.addEventListener(name,e=>{
+    if(isControl(e)){block(e);if(name==='click')toggle();return;}
+    if(active)block(e);
+  },true);
   window.addEventListener('pointerdown',e=>{
+    if(isControl(e)){block(e);return;}
     if(!active)return;
     block(e);if(picked)return;
     const el=target(e);
@@ -50,7 +64,7 @@ function installPicker(){
     window.__studioPick(s).catch(()=>{});
   },true);
   window.addEventListener('keydown',e=>{
-    if(e.altKey&&e.code==='KeyP'){block(e);if(e.repeat||picked)return;active=!active;overlay.style.display='none';badge.textContent=active?'Picker Mode · Click to select · Alt+P to navigate · Esc to cancel':'Navigation Mode · Interact normally · Alt+P to pick';badge.style.background=active?'#173b70':'#166534';}
+    if(e.altKey&&e.code==='KeyP'){block(e);if(!e.repeat)toggle();}
     else if(e.key==='Escape'&&active){block(e);window.__studioPick(null);}
   },true);
 }
