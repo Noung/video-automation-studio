@@ -13,6 +13,8 @@ async function main(){
       assert.equal(opts.headers.Authorization,'Bearer mock-key');
       assert.equal(opts.redirect,'error');
       assert.equal(JSON.parse(opts.body).model,'PSU-LLM/psu-gemma');
+      assert.equal(JSON.parse(opts.body).stream,false);
+      assert.equal(opts.headers.Accept,'application/json');
       return new Response(JSON.stringify({choices:[{message:{content:'OK'}}]}));
     }});
     assert.equal((await ai.get()).model,'PSU-LLM/psu-gemma');

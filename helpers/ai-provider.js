@@ -39,10 +39,10 @@ function createAIProvider(file,{request=fetch}={}){
     if(!s.apiKey)throw Error('API Key is required');
     const start=Date.now();
     let r;
-    try{r=await request(s.baseURL+'/chat/completions',{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+s.apiKey,'Content-Type':'application/json'},body:JSON.stringify({model:s.model,temperature:s.temperature,max_tokens:32,messages:[{role:'user',content:'Reply with OK only.'}]}),signal:AbortSignal.timeout(s.timeout*1000)});}
+    try{r=await request(s.baseURL+'/chat/completions',{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+s.apiKey,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({model:s.model,temperature:s.temperature,stream:false,max_tokens:32,messages:[{role:'user',content:'Reply with OK only.'}]}),signal:AbortSignal.timeout(s.timeout*1000)});}
     catch{throw Error('Connection failed or timed out. Check API URL and network.');}
     if(!r.ok)throw Error('API returned HTTP '+r.status);
-    let body;try{body=await r.json();}catch{throw Error('Invalid API response');}
+    let body;try{body=await r.json();}catch{throw Error('Invalid API response: expected JSON, received '+(r.headers.get('content-type')||'unknown content type'));}
     if(typeof body?.choices?.[0]?.message?.content!=='string'||!body.choices[0].message.content.trim())throw Error('API returned no text completion');
     return {ok:true,model:s.model,elapsedMs:Date.now()-start};
   }
