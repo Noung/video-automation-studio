@@ -5,9 +5,11 @@ const {randomUUID} = require('node:crypto');
 const {validate,runScenario}=require('./helpers/scenario');
 const {prepareLogin,validAuthUrl}=require('./helpers/auth-session');
 const {pickElement}=require('./helpers/element-picker');
+const {createAIProvider}=require('./helpers/ai-provider');
 const app = express();
 const root = __dirname;
 const data = process.env.VIDEO_PROJECTS_DIR || path.join(root,'projects');
+const ai=createAIProvider(process.env.VIDEO_AI_SETTINGS_FILE||path.join(root,'local-settings','ai.json'));
 app.use(express.json({limit:'256kb'}));
 app.use('/vendor/vue',express.static(path.join(root,'node_modules/vue/dist')));
 app.use('/vendor/bootstrap',express.static(path.join(root,'node_modules/bootstrap/dist')));
@@ -24,6 +26,9 @@ app.use('/api',(req,res,next)=>{
   if(req.method!=='GET' && (!/^application\/json(?:;|$)/i.test(req.get('content-type')||'') || (req.get('origin') && req.get('origin')!=='http://'+req.get('host')))) return res.status(403).json({error:'Invalid request'});
   next();
 });
+app.get('/api/ai/settings',async(req,res)=>{res.set('Cache-Control','no-store').json(await ai.get());});
+app.put('/api/ai/settings',async(req,res)=>{try{res.json(await ai.save(req.body||{}));}catch{res.status(400).json({error:'Invalid settings or unable to save locally'});}});
+app.post('/api/ai/test',async(req,res)=>{try{res.json(await ai.test(req.body||{}));}catch(e){res.status(400).json({error:e.message});}});
 async function save(req,res){
   const {name,url,description='',steps=[],authMode='none',navigationMode='direct'}=req.body||{};
   if(!['none','manual'].includes(authMode)||(authMode==='manual'&&!validAuthUrl(url)))return res.status(400).json({error:'Invalid authentication settings'});

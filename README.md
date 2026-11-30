@@ -9,6 +9,10 @@ Run `npm run demo:local` to view the sample, or `npm run test:local` for the aut
 
 ## Current capabilities
 
+### AI provider settings (Phase 5.1)
+
+Open AI Provider Settings in Studio. Defaults: dotBLUE AI, https://ai.psu.blue/v1, PSU-LLM/psu-gemma, temperature 0.1, timeout 120 seconds. Enter your API key locally, use Test Connection to send a small chat completion request, then Save Settings. The test consumes provider usage. Node's built-in fetch implements the OpenAI-compatible Chat Completions request without an extra SDK. The settings file at `local-settings/ai.json` is excluded from Git, but is not encrypted at rest; protect access to your Windows account and workspace. The saved key is never returned by the settings API. Changing the endpoint requires a new key. Only HTTPS endpoints are accepted. Model IDs are entered manually. Run `npm run test:ai` for mock API tests.
+
 Start the local Studio with `npm start`, then open http://127.0.0.1:3210.
 Projects can be created, edited, duplicated, searched and deleted. Data is stored locally in `projects/` and excluded from Git.
 Run `npm run test:studio` to test the project API.

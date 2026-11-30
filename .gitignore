@@ -8,3 +8,4 @@ playwright-report/
 test-results/
 storage-state*.json
 projects/
+local-settings/

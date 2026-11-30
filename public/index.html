@@ -3,6 +3,23 @@
 <body><div id="app" v-cloak>
 <header><div class="container py-4"><div class="small text-uppercase opacity-75">Local workspace · Video production</div><h1 class="h3 mb-1">Video Automation Studio</h1><div>จัดการโปรเจกต์วิดีโอสาธิตเว็บแอปพลิเคชัน</div></div></header>
 <main class="container py-4">
+<div class="d-flex justify-content-end mb-3"><button class="btn btn-outline-primary" type="button" @click="openAI">⚙ AI Provider Settings</button></div>
+<section v-if="aiOpen" class="card p-4 mb-4">
+<div class="d-flex justify-content-between align-items-center mb-3"><div><h2 class="h5 mb-1">AI Provider Settings</h2><small class="text-secondary">OpenAI-Compatible API</small></div><button class="btn-close" type="button" aria-label="ปิด" :disabled="aiBusy" @click="closeAI"></button></div>
+<form @submit.prevent="saveAI">
+<fieldset :disabled="aiBusy">
+<label for="aiProvider" class="form-label">Provider Name</label><input id="aiProvider" class="form-control mb-3" v-model="ai.provider" required maxlength="100">
+<label for="aiBase" class="form-label">API Base URL</label><input id="aiBase" type="url" class="form-control mb-3" v-model="ai.baseURL" required>
+<label for="aiKey" class="form-label">API Key</label><div class="input-group mb-2"><input id="aiKey" :type="aiShowKey?'text':'password'" class="form-control" v-model="ai.apiKey" autocomplete="off" :placeholder="ai.hasKey?'บันทึก Key ไว้แล้ว (เว้นว่างเพื่อใช้ค่าเดิม)':'ป้อน API Key'" :disabled="ai.clearKey"><button class="btn btn-outline-secondary" type="button" @click="aiShowKey=!aiShowKey">{{aiShowKey?'ซ่อน':'แสดง'}}</button></div>
+<div v-if="ai.hasKey" class="form-check mb-2"><input id="clearKey" type="checkbox" class="form-check-input" v-model="ai.clearKey"><label for="clearKey" class="form-check-label">ลบ API Key ที่บันทึกไว้</label></div>
+<p class="small text-secondary">Key เก็บในไฟล์ตั้งค่าฝั่ง Backend บนเครื่องเท่านั้น ไม่ส่ง Key เดิมกลับมาที่หน้าเว็บ หากเปลี่ยน Base URL ให้ป้อน Key ใหม่</p>
+<label for="aiModel" class="form-label">Model ID</label><input id="aiModel" class="form-control mb-3" v-model="ai.model" required maxlength="200">
+<div class="row g-3 mb-3"><div class="col-sm-6"><label for="aiTemp" class="form-label">Temperature</label><input id="aiTemp" type="number" min="0" max="2" step="0.1" class="form-control" v-model.number="ai.temperature" required></div><div class="col-sm-6"><label for="aiTimeout" class="form-label">Timeout (seconds)</label><input id="aiTimeout" type="number" min="5" max="300" class="form-control" v-model.number="ai.timeout" required></div></div>
+<div class="d-flex gap-2 flex-wrap"><button type="button" class="btn btn-outline-primary" @click="testAI">Test Connection</button><button type="submit" class="btn btn-primary">Save Settings</button></div>
+</fieldset>
+<div v-if="aiBusy" class="small text-secondary mt-3" role="status">กำลังดำเนินการ...</div>
+<div v-if="aiMessage" class="alert mt-3 mb-0" :class="aiFailed?'alert-danger':'alert-success'" role="status">{{aiMessage}}</div>
+</form></section>
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2"><div><h2 class="h4 mb-1">โปรเจกต์ของฉัน</h2><span class="text-secondary">{{projects.length}} โปรเจกต์</span></div><button class="btn btn-primary" @click="create">+ สร้างโปรเจกต์</button></div>
 <div v-if="message" class="alert" :class="failed?'alert-danger':'alert-success'" role="status">{{message}}</div>
 <div v-if="run.status==='paused'" class="alert alert-info d-flex align-items-center justify-content-between gap-2">หยุดรอผู้ใช้งาน ทำงานใน Chrome ให้เรียบร้อยแล้วกด Resume<button type="button" class="btn btn-primary" @click="resumeRun">▶ Resume</button></div>

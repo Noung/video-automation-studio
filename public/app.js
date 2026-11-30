@@ -1,8 +1,12 @@
 const blank=()=>({id:null,name:'',url:'',description:'',steps:[],authMode:'none',navigationMode:'direct'});
 Vue.createApp({
-  data(){return{projects:[],draft:blank(),search:'',message:'',failed:false,busy:false,pendingPick:null,run:{status:'idle'},actions:{navigate:'เปิดเว็บไซต์',click:'คลิก',type:'พิมพ์ข้อความ',scroll:'เลื่อนไปยังองค์ประกอบ',select:'เลือก Dropdown',press:'กดปุ่ม',wait:'หยุดรอ',manualPause:'หยุดรอผู้ใช้ (Manual Pause)',waitUrl:'รอ URL',waitElement:'รอองค์ประกอบ'}};},
+  data(){return{aiOpen:false,ai:{apiKey:''},aiBusy:false,aiMessage:'',aiFailed:false,aiShowKey:false,projects:[],draft:blank(),search:'',message:'',failed:false,busy:false,pendingPick:null,run:{status:'idle'},actions:{navigate:'เปิดเว็บไซต์',click:'คลิก',type:'พิมพ์ข้อความ',scroll:'เลื่อนไปยังองค์ประกอบ',select:'เลือก Dropdown',press:'กดปุ่ม',wait:'หยุดรอ',manualPause:'หยุดรอผู้ใช้ (Manual Pause)',waitUrl:'รอ URL',waitElement:'รอองค์ประกอบ'}};},
   computed:{filtered(){const q=this.search.toLowerCase();return this.projects.filter(p=>(p.name+' '+p.url).toLowerCase().includes(q));},browserBusy(){return ['running','paused','finished','auth-opening','auth-ready','picker-opening','picker-ready'].includes(this.run.status);}},
   methods:{
+    async openAI(){this.aiOpen=true;this.aiMessage='';try{this.ai={...await this.request('/api/ai/settings'),apiKey:'',clearKey:false};}catch(e){this.aiMessage=e.message;this.aiFailed=true;}},
+    async saveAI(){this.aiBusy=true;this.aiMessage='';try{this.ai={...await this.request('/api/ai/settings',{method:'PUT',body:JSON.stringify(this.ai)}),apiKey:'',clearKey:false};this.aiMessage='บันทึกการตั้งค่าแล้ว';this.aiFailed=false;}catch(e){this.aiMessage=e.message;this.aiFailed=true;}finally{this.aiBusy=false;}},
+    async testAI(){this.aiBusy=true;this.aiMessage='';try{const r=await this.request('/api/ai/test',{method:'POST',body:JSON.stringify(this.ai)});this.aiMessage='เชื่อมต่อสำเร็จ · '+r.model+' · '+(r.elapsedMs/1000).toFixed(2)+' วินาที';this.aiFailed=false;}catch(e){this.aiMessage=e.message;this.aiFailed=true;}finally{this.aiBusy=false;}},
+    closeAI(){this.ai.apiKey='';this.aiOpen=false;this.aiShowKey=false;},
     async resumeRun(){try{this.run=await this.request('/api/run/resume',{method:'POST',body:'{}'});}catch(e){this.notify(e.message,true);}},
     async prepareLogin(){if(!this.draft.url)return;try{this.run=await this.request('/api/auth/prepare',{method:'POST',body:JSON.stringify({url:this.draft.url})});}catch(e){this.notify(e.message,true);}},
     addStep(){this.draft.steps.push({action:'click',selector:'',value:'',ms:1000});},
