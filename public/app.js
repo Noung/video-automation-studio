@@ -12,8 +12,9 @@ Vue.createApp({
       if(existing){if(!existing.actions.includes(s.action))existing.actions.push(s.action);}
       else this.draft.elements.push({id,name:'องค์ประกอบขั้นตอน '+(this.draft.steps.indexOf(s)+1)+' — '+this.actions[s.action],selector:s.selector,fallbacks:[...(s.fallbacks||[])],type:s.action==='type'?'Input':s.action==='select'?'Dropdown':'Other',description:'',module:'',actions:[s.action]});
       this.librarySearch='';this.libraryOpen=true;
-      this.notify('เพิ่มองค์ประกอบในคลังฉบับร่างแล้ว กรุณากดบันทึกคลัง');
+      this.notify('เพิ่มองค์ประกอบในคลังแล้ว กำลังบันทึก...');
       this.$nextTick(()=>document.getElementById('element-'+id)?.scrollIntoView({behavior:'smooth',block:'center'}));
+      if(this.draft.id)this.saveLibrary();else this.notify('กรุณาบันทึกโปรเจกต์ใหม่เพื่อเก็บองค์ประกอบ');
     },
     async saveLibrary(){
       if(!this.draft.id){await this.save();return;}
@@ -40,10 +41,11 @@ Vue.createApp({
     async request(url,options={}){const r=await fetch(url,{...options,headers:{'Content-Type':'application/json'}});if(!r.ok){let e;try{e=await r.json();}catch{}throw Error(e?.error||'HTTP '+r.status);}return r.json();},
     notify(message,failed=false){this.message=message;this.failed=failed;},
     async load(){try{this.projects=await this.request('/api/projects');}catch(e){this.notify(e.message,true);}},
-    create(){this.draft=blank();this.librarySearch='';},
-    edit(p){this.draft={...blank(),...JSON.parse(JSON.stringify(p))};this.librarySearch='';},
-    duplicate(p){this.edit(p);this.draft.id=null;this.draft.name+=' (สำเนา)';},
+    rememberProject(id){try{if(id)sessionStorage.setItem('studio.activeProject',id);else sessionStorage.removeItem('studio.activeProject');}catch{}},
+    create(){this.draft=blank();this.librarySearch='';this.rememberProject(null);},
+    edit(p){this.draft={...blank(),...JSON.parse(JSON.stringify(p))};this.librarySearch='';this.rememberProject(p.id);},
+    duplicate(p){this.edit(p);this.draft.id=null;this.rememberProject(null);this.draft.name+=' (สำเนา)';},
     async save(){this.busy=true;try{const id=this.draft.id;const p=await this.request('/api/projects'+(id?'/'+id:''),{method:id?'PUT':'POST',body:JSON.stringify(this.draft)});this.edit(p);await this.load();this.notify('บันทึกโปรเจกต์สำเร็จ');}catch(e){this.notify(e.message,true);}finally{this.busy=false;}},
     async remove(p){if(!confirm('ลบโปรเจกต์ '+p.name+' ?'))return;try{await this.request('/api/projects/'+p.id,{method:'DELETE'});if(this.draft.id===p.id)this.create();await this.load();this.notify('ลบโปรเจกต์แล้ว');}catch(e){this.notify(e.message,true);}}
-  },mounted(){this.load();this.refreshRun();this.poll=setInterval(()=>this.refreshRun(),1000);},beforeUnmount(){clearInterval(this.poll);}
+  },async mounted(){await this.load();let id;try{id=sessionStorage.getItem('studio.activeProject');}catch{}const p=this.projects.find(p=>p.id===id);if(p&&!this.draft.id&&!this.draft.name){this.edit(p);this.libraryOpen=!!p.elements?.length;}this.refreshRun();this.poll=setInterval(()=>this.refreshRun(),1000);},beforeUnmount(){clearInterval(this.poll);}
 }).mount('#app');

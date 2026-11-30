@@ -19,12 +19,10 @@ async function main(){
     await page.getByRole('button',{name:/Library UI Test/}).click();
     await page.getByRole('button',{name:'+ เก็บในคลัง',exact:true}).click();
     await page.getByText('Element Library (1)',{exact:true}).waitFor();
-    await page.getByRole('button',{name:'บันทึกคลัง (1 รายการ)',exact:true}).click();
     await page.getByText('บันทึกคลังสำเร็จ (1 รายการ)',{exact:true}).first().waitFor();
     await page.reload();
-    await page.getByRole('button',{name:/Library UI Test/}).click();
     await page.getByText('Element Library (1)',{exact:true}).waitFor();
-    await page.getByRole('button',{name:'เปิดคลัง',exact:true}).click();
+    await page.getByText('ขั้นตอนสาธิต (1)',{exact:true}).waitFor();
     assert.equal(await page.locator('[id^=element-] input').first().inputValue(),'องค์ประกอบขั้นตอน 1 — คลิก');
     console.log('PASS: add from step, visible library, save library, reload and persisted element');
   }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));await fs.rm(dir,{recursive:true,force:true});}
