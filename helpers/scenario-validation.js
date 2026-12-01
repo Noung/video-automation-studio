@@ -3,7 +3,8 @@ const {validate}=require('./scenario');
 const {validateElements}=require('./element-library');
 const {validAuthUrl}=require('./auth-session');
 const {findAutoHotkey}=require('./manual-navigation');
-const targets=['click','type','scroll','select','waitElement'];
+const {resolveDemoFile}=require('./demo-upload');
+const targets=['click','type','scroll','select','waitElement','uploadFile'];
 const dynamic=s=>/#(?:\\:|:|_r_|radix[-_:]|react-aria[-_:]|headlessui[-_:]|mui[-_:])|#[-\w]*\d{4,}/i.test(s);
 async function inspectScenario(p){
   const issues=[],rows=[];
@@ -36,6 +37,11 @@ async function inspectScenario(p){
       if(!matches.length)add('warning',scope,'Selector ไม่ได้อ้างอิงองค์ประกอบในคลัง (ใช้ได้หากตรวจสอบแล้ว)');
     }
     if(s.action==='click')duration+=2850;
+    if(s.action==='uploadFile'){
+      duration+=2850;
+      try{await resolveDemoFile(s.value);}
+      catch{add('error',scope,'ไม่พบไฟล์แนบหรือไฟล์อยู่นอก projects/demo-assets');}
+    }
     if(s.action==='type')duration+=2850+120*[...new Intl.Segmenter('th',{granularity:'grapheme'}).segment(s.value)].length;
     if(['scroll','select'].includes(s.action))duration+=800;
     if(s.action==='navigate')duration+=2000;

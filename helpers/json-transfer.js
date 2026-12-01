@@ -1,7 +1,7 @@
 const {validate}=require('./scenario');
 const {validAuthUrl}=require('./auth-session');
 const format='video-automation-studio';
-const targetActions=['click','type','scroll','select','waitElement'];
+const targetActions=['click','type','scroll','select','waitElement','uploadFile'];
 function cleanStep(s){
   if(!s||typeof s!=='object'||Array.isArray(s))throw Error('Invalid step');
   const out={action:s.action};
@@ -10,7 +10,7 @@ function cleanStep(s){
     if(s.fallbacks!==undefined)out.fallbacks=s.fallbacks;
     if(typeof s.elementName==='string')out.elementName=s.elementName.slice(0,150);
   }
-  if(['type','select','press','navigate','waitUrl'].includes(s.action))out.value=s.value;
+  if(['type','select','press','navigate','waitUrl','uploadFile'].includes(s.action))out.value=s.value;
   if(['wait','waitUrl','waitElement'].includes(s.action))out.ms=s.ms;
   return out;
 }

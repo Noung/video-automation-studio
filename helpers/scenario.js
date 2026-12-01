@@ -2,7 +2,9 @@ const {createDemo}=require('./demo-helper');
 const {launchDemoBrowser}=require('./demo-browser');
 const {manualNavigate}=require('./manual-navigation');
 const {validateElements,validFallbacks,resolveLocator}=require('./element-library');
-const actions=['navigate','click','type','scroll','select','press','wait','manualPause','waitUrl','waitElement'];
+const {validDemoFile,uploadDemoFile}=require('./demo-upload');
+const actions=['navigate','click','type','scroll','select','press','wait','manualPause','waitUrl','waitElement','uploadFile'];
+const targetActions=['click','type','scroll','select','waitElement','uploadFile'];
 function validUrl(value){try{return ['http:','https:','file:'].includes(new URL(value).protocol);}catch{return false;}}
 function validate(project){
   validateElements(project.elements??[]);
@@ -12,7 +14,8 @@ function validate(project){
     const fail=()=>{throw Error('Invalid step '+(i+1));};
     if(!s||!actions.includes(s.action))fail();
     if(s.fallbacks!==undefined&&!validFallbacks(s.fallbacks))fail();
-    if(['click','type','scroll','select','waitElement'].includes(s.action)&&(typeof s.selector!=='string'||!s.selector.trim()||s.selector.length>2000))fail();
+    if(targetActions.includes(s.action)&&(typeof s.selector!=='string'||!s.selector.trim()||s.selector.length>2000))fail();
+    if(s.action==='uploadFile'&&!validDemoFile(s.value))fail();
     if(['type','select','press','navigate'].includes(s.action)&&(typeof s.value!=='string'||s.value.length>10000))fail();
     if(s.action==='navigate'&&!validUrl(s.value))fail();
     if(s.action==='press'&&!/^(Enter|Tab|Escape|Backspace|Delete|Arrow(Up|Down|Left|Right)|Home|End|Space)$/.test(s.value))fail();
@@ -51,10 +54,11 @@ async function runScenario(project,{headless=false,onStep=()=>{},onPause=async()
     for(const [i,s] of project.steps.entries()){
       if(signal?.aborted)throw Error('Stopped');
       onStep(i+1);
-      const locator=['click','type','scroll','select','waitElement'].includes(s.action)?await resolveLocator(page,s.selector,s.fallbacks??[],s.action==='waitElement'?s.ms:10000):null;
+      const locator=targetActions.includes(s.action)?await resolveLocator(page,s.selector,s.fallbacks??[],s.action==='waitElement'?s.ms:10000):null;
       switch(s.action){
         case 'navigate':await navigate(s.value);break;
         case 'click':await demo.click(locator);break;
+        case 'uploadFile':await uploadDemoFile({page,demo,locator,projectUrl:project.url,value:s.value,signal});break;
         case 'type':await demo.type(locator,s.value);break;
         case 'scroll':await demo.scrollTo(locator);break;
         case 'select':await demo.scrollTo(locator);await locator.selectOption({label:s.value});break;

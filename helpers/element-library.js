@@ -1,4 +1,4 @@
-const actions=['click','type','scroll','select','waitElement'];
+const actions=['click','type','scroll','select','waitElement','uploadFile'];
 const types=['Button','Input','Textarea','Dropdown','Link','Container','Other'];
 const validSelector=s=>typeof s==='string'&&!!s.trim()&&s.length<=2000;
 function validFallbacks(a){return Array.isArray(a)&&a.length<=5&&a.every(validSelector);}
