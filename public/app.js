@@ -1,8 +1,19 @@
 const blank=()=>({id:null,name:'',url:'',description:'',steps:[],elements:[],authMode:'none',navigationMode:'direct'});
 Vue.createApp({
-  data(){return{generatorOpen:false,generatorBusy:false,instruction:'',generated:null,generatorError:'',generatorSnapshot:'',libraryOpen:false,librarySearch:'',elementActions:['click','type','scroll','select','waitElement'],elementTypes:['Button','Input','Textarea','Dropdown','Link','Container','Other'],aiOpen:false,ai:{apiKey:''},aiBusy:false,aiMessage:'',aiFailed:false,aiShowKey:false,projects:[],draft:blank(),search:'',message:'',failed:false,busy:false,pendingPick:null,run:{status:'idle'},actions:{navigate:'เปิดเว็บไซต์',click:'คลิก',type:'พิมพ์ข้อความ',scroll:'เลื่อนไปยังองค์ประกอบ',select:'เลือก Dropdown',press:'กดปุ่ม',wait:'หยุดรอ',manualPause:'หยุดรอผู้ใช้ (Manual Pause)',waitUrl:'รอ URL',waitElement:'รอองค์ประกอบ'}};},
+  data(){return{validationBusy:false,validationReport:null,validationSnapshot:'',validationError:'',generatorOpen:false,generatorBusy:false,instruction:'',generated:null,generatorError:'',generatorSnapshot:'',libraryOpen:false,librarySearch:'',elementActions:['click','type','scroll','select','waitElement'],elementTypes:['Button','Input','Textarea','Dropdown','Link','Container','Other'],aiOpen:false,ai:{apiKey:''},aiBusy:false,aiMessage:'',aiFailed:false,aiShowKey:false,projects:[],draft:blank(),search:'',message:'',failed:false,busy:false,pendingPick:null,run:{status:'idle'},actions:{navigate:'เปิดเว็บไซต์',click:'คลิก',type:'พิมพ์ข้อความ',scroll:'เลื่อนไปยังองค์ประกอบ',select:'เลือก Dropdown',press:'กดปุ่ม',wait:'หยุดรอ',manualPause:'หยุดรอผู้ใช้ (Manual Pause)',waitUrl:'รอ URL',waitElement:'รอองค์ประกอบ'}};},
   computed:{filtered(){const q=this.search.toLowerCase();return this.projects.filter(p=>(p.name+' '+p.url).toLowerCase().includes(q));},browserBusy(){return ['running','paused','finished','auth-opening','auth-ready','picker-opening','picker-ready'].includes(this.run.status);}},
   methods:{
+    async validateDraft(){
+      if(this.validationBusy)return null;
+      const draft=this.draft,snapshot=JSON.stringify(draft);
+      this.validationBusy=true;this.validationReport=null;this.validationError='';
+      try{
+        const report=await this.request('/api/validate',{method:'POST',body:snapshot});
+        if(this.draft!==draft||JSON.stringify(this.draft)!==snapshot){this.validationError='ข้อมูลเปลี่ยนระหว่างตรวจสอบ กรุณาตรวจสอบใหม่';return null;}
+        this.validationReport=report;this.validationSnapshot=snapshot;return report;
+      }catch(e){this.validationError=e.message;return null;}
+      finally{this.validationBusy=false;}
+    },
     async exportJSON(kind){
       if(this.busy)return;
       if(!confirm('ไฟล์ JSON อาจมี URL, Selector และข้อความที่ใช้สาธิต โปรดตรวจสอบข้อมูลลับก่อนแชร์ ต้องการส่งออกฉบับร่างปัจจุบันหรือไม่?'))return;
@@ -91,7 +102,7 @@ Vue.createApp({
     moveStep(i,d){const j=i+d;if(j<0||j>=this.draft.steps.length)return;const [s]=this.draft.steps.splice(i,1);this.draft.steps.splice(j,0,s);},
     async pick(s){if(this.browserBusy||this.pendingPick)return;const requestId=crypto.randomUUID();const draft=this.draft;this.pendingPick={requestId,draft,s};try{this.run=await this.request('/api/picker',{method:'POST',body:JSON.stringify({url:this.draft.url,requestId})});}catch(e){this.pendingPick=null;this.notify(e.message,true);}},
     async refreshRun(){try{this.run=await this.request('/api/run');const p=this.pendingPick;if(p&&p.requestId===this.run.requestId&&!['picker-opening','picker-ready'].includes(this.run.status)){if(this.run.status==='picker-selected'&&this.draft===p.draft&&(this.draft.steps.includes(p.s)||this.draft.elements.includes(p.s))){p.s.selector=this.run.selector;p.s.fallbacks=[];this.notify('เลือกองค์ประกอบสำเร็จ โปรดบันทึกโปรเจกต์');}this.pendingPick=null;}}catch{}},
-    async startRun(){if(!this.draft.id)return;if(!confirm(this.draft.authMode==='manual'?'ยืนยันว่าเตรียม Login Session แล้ว และพร้อมเริ่มสาธิต? ขั้นตอนอาจส่งข้อมูลไปยังเว็บไซต์จริง':'บันทึกโปรเจกต์และเริ่มสาธิต? ขั้นตอนอาจส่งข้อมูลไปยังเว็บไซต์จริง'))return;await this.save();if(this.failed)return;try{this.run=await this.request('/api/run',{method:'POST',body:JSON.stringify({id:this.draft.id})});}catch(e){this.notify(e.message,true);}},
+    async startRun(){if(!this.draft.id||this.validationBusy)return;const report=await this.validateDraft();if(!report?.ok){this.notify('กรุณาตรวจสอบผล Validation ก่อน Run Demo',true);return;}if(!confirm((report.counts.warning?'มีคำเตือน '+report.counts.warning+' รายการ โปรดตรวจสอบรายงานก่อนดำเนินการ\n':'')+(this.draft.authMode==='manual'?'ยืนยันว่าเตรียม Login Session แล้ว และพร้อมเริ่มสาธิต? ขั้นตอนอาจส่งข้อมูลไปยังเว็บไซต์จริง':'บันทึกโปรเจกต์และเริ่มสาธิต? ขั้นตอนอาจส่งข้อมูลไปยังเว็บไซต์จริง')))return;await this.save();if(this.failed)return;try{this.run=await this.request('/api/run',{method:'POST',body:JSON.stringify({id:this.draft.id})});}catch(e){this.notify(e.message,true);}},
     async stopRun(){try{await this.request('/api/run/stop',{method:'POST',body:'{}'});await this.refreshRun();}catch(e){this.notify(e.message,true);}},
     async request(url,options={}){const r=await fetch(url,{...options,headers:{'Content-Type':'application/json'}});if(!r.ok){let e;try{e=await r.json();}catch{}throw Error(e?.error||'HTTP '+r.status);}return r.json();},
     notify(message,failed=false){this.message=message;this.failed=failed;},

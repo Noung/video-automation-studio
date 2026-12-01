@@ -9,6 +9,7 @@ const {validateElements}=require('./helpers/element-library');
 const {createAIProvider}=require('./helpers/ai-provider');
 const {generateScenario}=require('./helpers/ai-scenario');
 const {transfer}=require('./helpers/json-transfer');
+const {inspectScenario}=require('./helpers/scenario-validation');
 const app = express();
 const root = __dirname;
 const data = process.env.VIDEO_PROJECTS_DIR || path.join(root,'projects');
@@ -41,6 +42,9 @@ app.post('/api/ai/generate',async(req,res)=>{
 app.post('/api/transfer', (req,res)=>{
   try{const {kind,direction,payload,url}=req.body||{};res.json(transfer(kind,direction,payload,url));}
   catch(e){res.status(400).json({error:e.message});}
+});
+app.post('/api/validate',async(req,res)=>{
+  try{res.json(await inspectScenario(req.body));}catch(e){res.status(400).json({error:e.message});}
 });
 async function save(req,res){
   const {name,url,description='',steps=[],authMode='none',navigationMode='direct',elements=[]}=req.body||{};

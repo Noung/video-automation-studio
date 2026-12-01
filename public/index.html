@@ -104,7 +104,19 @@
 <label v-if="['waitUrl','waitElement'].includes(s.action)" class="form-label small d-block">เวลารอสูงสุด (มิลลิวินาที)<input type="number" class="form-control" min="100" max="300000" v-model.number="s.ms" required></label>
 <p v-if="s.action==='manualPause'" class="small text-secondary">หยุดจนกว่าจะกด Resume ใน Studio</p>
 </div></div>
-<div class="d-flex flex-wrap gap-2"><button class="btn btn-primary" :disabled="busy">บันทึกโปรเจกต์</button><button type="button" class="btn btn-success" :disabled="!draft.id||busy||browserBusy" @click="startRun">▶ Run Demo</button><button type="button" class="btn btn-outline-secondary" @click="create">ล้างแบบฟอร์ม</button></div>
+<div class="border rounded p-3 mb-3">
+<div class="d-flex justify-content-between align-items-center gap-2"><strong>Scenario Validation</strong><button type="button" class="btn btn-sm btn-outline-primary" :disabled="validationBusy||busy||pendingPick" @click="validateDraft">{{validationBusy?'กำลังตรวจสอบ...':'Validate Scenario'}}</button></div>
+<p class="small text-secondary mt-2 mb-0">ตรวจสอบฉบับร่างโดยไม่เปิดเว็บไซต์จริง · Run Demo จะตรวจสอบอีกครั้งก่อนเริ่ม</p>
+<div v-if="validationError" class="alert alert-danger mt-2 mb-0">{{validationError}}</div>
+<div v-if="validationReport" class="mt-3">
+<div v-if="validationSnapshot!==JSON.stringify(draft)" class="alert alert-warning py-2">ข้อมูลเปลี่ยนแล้ว ผลตรวจสอบนี้เป็นผลเดิม กรุณาตรวจสอบใหม่</div>
+<div class="row g-2 text-center mb-3"><div class="col"><div class="border rounded p-2"><small>ผ่าน (รายการ)</small><div class="h4 text-success mb-0">{{validationReport.counts.pass}}</div></div></div><div class="col"><div class="border rounded p-2"><small>คำเตือน</small><div class="h4 text-warning mb-0">{{validationReport.counts.warning}}</div></div></div><div class="col"><div class="border rounded p-2"><small>ข้อผิดพลาด</small><div class="h4 text-danger mb-0">{{validationReport.counts.error}}</div></div></div></div>
+<div class="alert py-2" :class="validationReport.ok?'alert-success':'alert-danger'">{{validationReport.ok?'ผ่านการตรวจสอบโครงสร้าง':'พบข้อผิดพลาด กรุณาแก้ไขก่อนรัน'}}</div>
+<div class="small mb-2">เวลาสาธิตโดยประมาณ {{(validationReport.estimate.baseMs/1000).toFixed(1)}} วินาที · เวลารอเงื่อนไขเพิ่มเติมสูงสุด {{validationReport.estimate.conditionalWaitMs/1000}} วินาที · Manual Pause {{validationReport.estimate.manualPauses}} จุด (ไม่รวมเวลาโหลดเว็บไซต์และเวลารอผู้ใช้)</div>
+<div v-for="i in validationReport.issues" class="small border-bottom py-2 text-break" :class="i.level==='error'?'text-danger':'text-warning-emphasis'"><strong>{{i.scope}}</strong> — {{i.message}}</div>
+<details class="mt-2"><summary class="small">ผลตรวจสอบรายขั้นตอน</summary><div v-for="r in validationReport.rows" class="small d-flex justify-content-between border-bottom py-1"><span>{{r.scope}}</span><span :class="r.status==='pass'?'text-success':r.status==='error'?'text-danger':'text-warning-emphasis'">{{r.status.toUpperCase()}}</span></div></details>
+</div></div>
+<div class="d-flex flex-wrap gap-2"><button class="btn btn-primary" :disabled="busy">บันทึกโปรเจกต์</button><button type="button" class="btn btn-success" :disabled="!draft.id||busy||browserBusy||validationBusy||pendingPick" @click="startRun">▶ Run Demo</button><button type="button" class="btn btn-outline-secondary" @click="create">ล้างแบบฟอร์ม</button></div>
 </form></section></div>
-</main><footer class="container text-secondary small py-4">Video Automation Studio · Phase 5.4 · ข้อมูลเก็บบนเครื่องของคุณ</footer></div>
+</main><footer class="container text-secondary small py-4">Video Automation Studio · Phase 5.5 · ข้อมูลเก็บบนเครื่องของคุณ</footer></div>
 <script src="/vendor/vue/vue.global.prod.js"></script><script src="/app.js"></script></body></html>

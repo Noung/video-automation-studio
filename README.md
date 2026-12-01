@@ -9,6 +9,10 @@ Run `npm run demo:local` to view the sample, or `npm run test:local` for the aut
 
 ## Current capabilities
 
+### Advanced Scenario Validation (Phase 5.5)
+
+Use Validate Scenario in the project editor to check configuration, step parameters, library compatibility and CSS syntax. Syntax is checked in an isolated headless Chrome blank page, not the target website. Reports show per-step statuses, warnings and errors, plus estimated animation/explicit wait duration, conditional wait budgets and manual pause counts. Run Demo in the editor checks again, blocks errors and requires confirmation for warnings. Static checks cannot confirm that elements exist or are unique on the real page, that authentication is valid, or that the estimated duration matches the recording. The existing run API still performs its own basic structure validation. Run `npm run test:validation` for offline tests.
+
 ### JSON Import / Export (Phase 5.4)
 
 The project editor supports exporting the current draft as a versioned JSON file (project or scenario). Project import creates a new unsaved draft; saving assigns a new project ID. Scenario import replaces only the current draft steps after confirmation. Raw project objects, raw step arrays, and objects with a steps array are also accepted. Import files are limited to 240 KB; all transfers are validated by the backend and use an explicit field allowlist. API settings, browser cookies, session files and project IDs are not exported. URLs, selectors, descriptions and typed demo text may themselves contain confidential information; review before sharing. No import executes a demo. Run `npm run test:transfer` to test round trips.
