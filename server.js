@@ -7,6 +7,7 @@ const {prepareLogin,validAuthUrl}=require('./helpers/auth-session');
 const {pickElement}=require('./helpers/element-picker');
 const {validateElements}=require('./helpers/element-library');
 const {createAIProvider}=require('./helpers/ai-provider');
+const {generateScenario}=require('./helpers/ai-scenario');
 const app = express();
 const root = __dirname;
 const data = process.env.VIDEO_PROJECTS_DIR || path.join(root,'projects');
@@ -30,6 +31,12 @@ app.use('/api',(req,res,next)=>{
 app.get('/api/ai/settings',async(req,res)=>{res.set('Cache-Control','no-store').json(await ai.get());});
 app.put('/api/ai/settings',async(req,res)=>{try{res.json(await ai.save(req.body||{}));}catch{res.status(400).json({error:'Invalid settings or unable to save locally'});}});
 app.post('/api/ai/test',async(req,res)=>{try{res.json(await ai.test(req.body||{}));}catch(e){res.status(400).json({error:e.message});}});
+app.post('/api/ai/generate',async(req,res)=>{
+  try{
+    const {url,elements,instruction}=req.body||{};
+    res.json(await generateScenario(ai,{url,elements},instruction));
+  }catch(e){res.status(400).json({error:e.message});}
+});
 async function save(req,res){
   const {name,url,description='',steps=[],authMode='none',navigationMode='direct',elements=[]}=req.body||{};
   if(!['none','manual'].includes(authMode)||(authMode==='manual'&&!validAuthUrl(url)))return res.status(400).json({error:'Invalid authentication settings'});

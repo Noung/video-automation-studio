@@ -1,8 +1,29 @@
 const blank=()=>({id:null,name:'',url:'',description:'',steps:[],elements:[],authMode:'none',navigationMode:'direct'});
 Vue.createApp({
-  data(){return{libraryOpen:false,librarySearch:'',elementActions:['click','type','scroll','select','waitElement'],elementTypes:['Button','Input','Textarea','Dropdown','Link','Container','Other'],aiOpen:false,ai:{apiKey:''},aiBusy:false,aiMessage:'',aiFailed:false,aiShowKey:false,projects:[],draft:blank(),search:'',message:'',failed:false,busy:false,pendingPick:null,run:{status:'idle'},actions:{navigate:'เปิดเว็บไซต์',click:'คลิก',type:'พิมพ์ข้อความ',scroll:'เลื่อนไปยังองค์ประกอบ',select:'เลือก Dropdown',press:'กดปุ่ม',wait:'หยุดรอ',manualPause:'หยุดรอผู้ใช้ (Manual Pause)',waitUrl:'รอ URL',waitElement:'รอองค์ประกอบ'}};},
+  data(){return{generatorOpen:false,generatorBusy:false,instruction:'',generated:null,generatorError:'',generatorSnapshot:'',libraryOpen:false,librarySearch:'',elementActions:['click','type','scroll','select','waitElement'],elementTypes:['Button','Input','Textarea','Dropdown','Link','Container','Other'],aiOpen:false,ai:{apiKey:''},aiBusy:false,aiMessage:'',aiFailed:false,aiShowKey:false,projects:[],draft:blank(),search:'',message:'',failed:false,busy:false,pendingPick:null,run:{status:'idle'},actions:{navigate:'เปิดเว็บไซต์',click:'คลิก',type:'พิมพ์ข้อความ',scroll:'เลื่อนไปยังองค์ประกอบ',select:'เลือก Dropdown',press:'กดปุ่ม',wait:'หยุดรอ',manualPause:'หยุดรอผู้ใช้ (Manual Pause)',waitUrl:'รอ URL',waitElement:'รอองค์ประกอบ'}};},
   computed:{filtered(){const q=this.search.toLowerCase();return this.projects.filter(p=>(p.name+' '+p.url).toLowerCase().includes(q));},browserBusy(){return ['running','paused','finished','auth-opening','auth-ready','picker-opening','picker-ready'].includes(this.run.status);}},
   methods:{
+    generatorContext(){return JSON.stringify({url:this.draft.url,elements:this.draft.elements,instruction:this.instruction});},
+    async generateAI(){
+      if(this.generatorBusy||!this.instruction.trim()||!this.draft.url)return;
+      if(!confirm('ส่งคำสั่ง ชื่อและรายละเอียดองค์ประกอบ และ URL โปรเจกต์ไปยัง AI Provider ที่ตั้งค่าไว้? ห้ามใส่รหัสผ่าน OTP หรือข้อมูลลับ'))return;
+      const draft=this.draft, snapshot=this.generatorContext();
+      this.generatorBusy=true;this.generated=null;this.generatorError='';
+      try{
+        const result=await this.request('/api/ai/generate',{method:'POST',body:snapshot});
+        if(this.draft===draft&&this.generatorContext()===snapshot){this.generated=result;this.generatorSnapshot=snapshot;}
+      }catch(e){if(this.draft===draft)this.generatorError=e.message;}
+      finally{this.generatorBusy=false;}
+    },
+    applyGenerated(replace){
+      if(!this.generated?.steps?.length||this.generatorContext()!==this.generatorSnapshot){this.generatorError='ข้อมูลโปรเจกต์หรือคำสั่งเปลี่ยน กรุณาสร้างใหม่';return;}
+      if(replace&&this.draft.steps.length&&!confirm('แทนที่ขั้นตอนสาธิตเดิมทั้งหมด?'))return;
+      const steps=JSON.parse(JSON.stringify(this.generated.steps));
+      if(!replace&&this.draft.steps.length+steps.length>200){this.generatorError='จำนวนขั้นตอนรวมเกิน 200';return;}
+      this.draft.steps=replace?steps:[...this.draft.steps,...steps];this.generated=null;
+      this.notify('นำขั้นตอน AI เข้า Scenario แล้ว กรุณาตรวจสอบและบันทึกโปรเจกต์');
+    },
+    resetGenerator(){this.generated=null;this.instruction='';this.generatorError='';this.generatorSnapshot='';},
     addElement(){this.draft.elements.push({id:crypto.randomUUID(),name:'',selector:'',fallbacks:[],type:'Button',description:'',module:'',actions:['click']});},
     useElement(s,id){const e=this.draft.elements.find(e=>e.id===id&&e.actions.includes(s.action));if(e){s.selector=e.selector;s.fallbacks=[...(e.fallbacks||[])];}},
     setFallbacks(target,value){target.fallbacks=value.split('\n').map(s=>s.trim()).filter(Boolean);},
@@ -42,8 +63,8 @@ Vue.createApp({
     notify(message,failed=false){this.message=message;this.failed=failed;},
     async load(){try{this.projects=await this.request('/api/projects');}catch(e){this.notify(e.message,true);}},
     rememberProject(id){try{if(id)sessionStorage.setItem('studio.activeProject',id);else sessionStorage.removeItem('studio.activeProject');}catch{}},
-    create(){this.draft=blank();this.librarySearch='';this.rememberProject(null);},
-    edit(p){this.draft={...blank(),...JSON.parse(JSON.stringify(p))};this.librarySearch='';this.rememberProject(p.id);},
+    create(){this.draft=blank();this.librarySearch='';this.resetGenerator();this.rememberProject(null);},
+    edit(p){this.draft={...blank(),...JSON.parse(JSON.stringify(p))};this.librarySearch='';this.resetGenerator();this.rememberProject(p.id);},
     duplicate(p){this.edit(p);this.draft.id=null;this.rememberProject(null);this.draft.name+=' (สำเนา)';},
     async save(){this.busy=true;try{const id=this.draft.id;const p=await this.request('/api/projects'+(id?'/'+id:''),{method:id?'PUT':'POST',body:JSON.stringify(this.draft)});this.edit(p);await this.load();this.notify('บันทึกโปรเจกต์สำเร็จ');}catch(e){this.notify(e.message,true);}finally{this.busy=false;}},
     async remove(p){if(!confirm('ลบโปรเจกต์ '+p.name+' ?'))return;try{await this.request('/api/projects/'+p.id,{method:'DELETE'});if(this.draft.id===p.id)this.create();await this.load();this.notify('ลบโปรเจกต์แล้ว');}catch(e){this.notify(e.message,true);}}

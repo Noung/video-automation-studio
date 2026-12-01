@@ -9,6 +9,10 @@ Run `npm run demo:local` to view the sample, or `npm run test:local` for the aut
 
 ## Current capabilities
 
+### AI Scenario Generator (Phase 5.3)
+
+Open a project and name its library elements clearly. Open AI Scenario Generator, describe the demo in Thai, then Generate Scenario. The saved AI provider receives the project URL, instruction and element metadata with short IDs, but not CSS selectors or fallback selectors. The backend maps returned IDs to local selectors, validates action compatibility and parameters, and rejects malformed plans. Missing targets are shown instead of applying a partial plan. Review the preview, append or replace the scenario, then save. Nothing runs automatically. Do not submit passwords, OTPs or confidential project metadata. AI may misunderstand instructions even when the JSON is valid; review all actions before execution. Test with `npm run test:ai-scenario`; append `-- --real` to test the configured API with a synthetic catalog (consumes provider usage).
+
 ### Element Library (Phase 5.2)
 
 Each project has its own library. Open Element Library, add an element, name it, select its type, page/module, description and supported actions, then use Pick Element or enter a CSS selector. Add up to five optional fallback selectors, one per line. Save the project to persist the library. In a scenario step, choose an element matching its action to copy its primary and fallback selectors, or save an existing step target to the library. Editing a library entry does not retroactively change copied steps. The runner uses the first unique visible match in priority order and never retries a completed click or typing action. Older projects without a library remain compatible. Keep alternative selectors specific to the same target and verify them manually.
