@@ -11,7 +11,7 @@ Run `npm run demo:local` to view the sample, or `npm run test:local` for the aut
 
 ### PSU/OAR brand assets (local setup)
 
-The release candidate uses PSU blue and the OAR identity. With the authorized PSU reference collection in `psu-brand/`, run `npm run setup:brand` on Windows to prepare the white OAR logo and PSU Stidti regular/bold webfonts locally. Both the reference collection and generated `public/brand-local/` are Git-ignored. The app remains usable with an OAR text label and system fonts when assets are absent. Do not redistribute the original assets without confirming permission. See SYSTEM-DESIGN.md.
+The release candidate uses PSU Summer Color and the OAR identity. With the authorized PSU reference collection in `psu-brand/`, run `npm run setup:brand` on Windows to prepare the white OAR logo and PSU Stidti regular/bold webfonts locally. Both the reference collection and generated `public/brand-local/` are Git-ignored. The app remains usable with an OAR text label and system fonts when assets are absent. Do not redistribute the original assets without confirming permission. See SYSTEM-DESIGN.md.
 
 ### OBS Integration (Phase 6)
 

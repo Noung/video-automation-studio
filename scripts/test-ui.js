@@ -25,9 +25,16 @@ async function main(){
         await logo.decode();
         return {fonts:fonts.every(list=>list.length>0&&list.every(f=>f.status==='loaded')),logo:logo.naturalWidth>0&&!logo.hidden,header:getComputedStyle(document.querySelector('.app-header')).backgroundColor,family:getComputedStyle(document.body).fontFamily};
       });
-      assert.equal(brand.fonts,true);assert.equal(brand.logo,true);assert.equal(brand.header,'rgb(29, 59, 109)');assert.match(brand.family,/PSU Stidti/);
+      assert.equal(brand.fonts,true);assert.equal(brand.logo,true);assert.equal(brand.header,'rgb(0, 27, 183)');assert.match(brand.family,/PSU Stidti/);
       console.log('PASS: local OAR logo and PSU Stidti regular/bold webfonts loaded');
     }
+    const palette=await desktop.evaluate(()=>{
+      const header=getComputedStyle(document.querySelector('.app-header'));
+      const button=getComputedStyle(document.querySelector('.action-dock .btn-primary'));
+      return {header:header.backgroundColor,accent:getComputedStyle(document.querySelector('.header-meta')).color,page:getComputedStyle(document.body).backgroundColor,primary:button.backgroundColor,text:button.color};
+    });
+    assert.deepEqual(palette,{header:'rgb(0, 27, 183)',accent:'rgb(255, 128, 64)',page:'rgb(245, 241, 220)',primary:'rgb(0, 70, 255)',text:'rgb(255, 255, 255)'});
+    console.log('PASS: PSU Summer Color computed palette');
     const desktopMetrics=await desktop.evaluate(()=>{
       const side=document.querySelector('.project-sidebar').getBoundingClientRect();
       const work=document.querySelector('.workspace-panel').getBoundingClientRect();

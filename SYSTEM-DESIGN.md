@@ -1,14 +1,14 @@
 # Video Automation Studio — PSU-aligned UI Design System
 
-Status: owner-approved PSU/OAR brand baseline, implemented in the release candidate.
+Status: owner-approved PSU Summer Color / OAR brand baseline, implemented in the release candidate.
 Scope: visual identity, interaction and frontend components, not backend architecture.
 
 ## 1. Source of truth
 
 Local reference collection: `psu-brand/`, supplied by the project owner.
 
-- Both PSU_PPTX Template 16-9.pptx and PSU_PPTX Template 4-3.pptx contain the same PSU theme in ppt/theme/theme1.xml. The exact theme colors and font below are extracted from that XML.
-- psu_color.png is a broader color reference. Pixel sampling confirms additional swatches, including #009CDE, #59CBE8 and #0085AD. Sampling alone does not establish official color names or usage hierarchy; use the explicitly named PSU presentation theme as the baseline for this application.
+- Both PSU_PPTX Template 16-9.pptx and PSU_PPTX Template 4-3.pptx contain the same PSU theme in ppt/theme/theme1.xml; they remain the typography reference.
+- The owner selected the "PSU - Summer Color" palette shown in the supplied PSU Colors reference (psu_color.png / psu_color.webp). Use the printed HEX labels, not compressed-image pixel samples. This selection supersedes the previous PowerPoint-derived application palette.
 - Webfont archives contain PSU Stidti and DB Chuanpim PSU in WOFF2 and other formats. Desktop archives are also supplied.
 - Logo assets include PSU Thai/English horizontal (H), S and vertical (V) variants, Pattani and OAR variants, and official emblem variants.
 - DESIGN.md records the Impeccable-based application design. Retain its functional principles; this document defines the brand overrides.
@@ -21,41 +21,36 @@ Calm, precise, trustworthy local production workspace. Use PSU identity without 
 
 ## 3. Brand palette
 
-Exact colors from both supplied PowerPoint themes:
+Exact colors from the selected PSU - Summer Color palette:
 
-| Theme slot | HEX | Proposed web role |
+| Palette color (descriptive name) | HEX | Application role |
 |---|---|---|
-| dk1/dk2 | #FFFFFF | White surface and inverse text |
-| lt1/lt2 | #1D3B6D | Primary brand, header, primary button |
-| accent1 | #406CB3 | Secondary brand, focus and selected states |
-| accent2 / hlink | #0190BA | Informational accent, not small white-on-cyan text |
-| accent3 | #52B3E6 | Decorative/data accent |
-| accent4 | #5CC5E5 | Light informational accent |
-| accent5 | #4472C4 | Secondary data series |
-| accent6 / folHlink | #C9C6DC | Subtle accent and backgrounds |
+| Deep blue | #001BB7 | Header, primary hover/active |
+| Bright blue | #0046FF | Primary buttons, links, focus and checked controls |
+| Orange | #FF8040 | Header metadata accent on deep blue |
+| Cream | #F5F1DC | Page background |
+| White | #FFFFFF | Workspace surfaces and inverse text |
 
-These slot names are from the source, not semantic web roles. Do not assume all combinations satisfy WCAG.
+The palette's HEX values are from the source; descriptive names and UI roles are application decisions. Do not assume all combinations satisfy WCAG.
 
-### Proposed semantic CSS tokens
+### Semantic CSS tokens
 
 ```css
 :root {
-  --psu-blue: #1D3B6D;
-  --psu-blue-secondary: #406CB3;
-  --psu-cyan: #0190BA;
-  --psu-sky: #52B3E6;
-  --psu-light-cyan: #5CC5E5;
-  --psu-data-blue: #4472C4;
-  --psu-lavender: #C9C6DC;
-  --brand: var(--psu-blue);
-  --brand-strong: #142B50;
-  --brand-soft: #E8F0FB;
+  --psu-summer-deep: #001BB7;
+  --psu-summer-blue: #0046FF;
+  --psu-summer-orange: #FF8040;
+  --psu-summer-cream: #F5F1DC;
+  --psu-summer-white: #FFFFFF;
+  --brand: var(--psu-summer-blue);
+  --brand-strong: var(--psu-summer-deep);
+  --brand-soft: #EEF2FF;
   --ink: #17243B;
   --muted: #56657B;
-  --surface: #FFFFFF;
-  --surface-subtle: #F7F9FC;
-  --surface-tint: #EEF4FB;
-  --page: #EEF2F7;
+  --surface: var(--psu-summer-white);
+  --surface-subtle: #FBFAF3;
+  --surface-tint: #EEF2FF;
+  --page: var(--psu-summer-cream);
   --line: #D8E0EB;
   --line-strong: #C5D0DF;
   --success: #13795B;
@@ -64,7 +59,7 @@ These slot names are from the source, not semantic web roles. Do not assume all 
 }
 ```
 
-Neutral, derived and semantic colors are application tokens, not official PSU swatches. Keep success, warning and recording/destructive colors independent of the brand palette. Use dark text on light cyan; verify actual contrast before release.
+Neutral, derived and semantic colors are application tokens, not official PSU swatches. Keep success, warning and recording/destructive colors independent of the brand palette. Use orange as a restrained accent on deep blue (4.57:1 contrast) or with dark text; avoid white text on orange. Verify actual contrast before release.
 
 ## 4. Typography
 
@@ -98,7 +93,7 @@ Retain existing desktop sidebar/workspace layout (260–330px sidebar, max works
 
 | Component | Standard |
 |---|---|
-| App header | PSU blue, white product name, AI/OBS settings with clear focus |
+| App header | Summer deep blue, white OAR logo and product name, orange metadata accent, AI/OBS settings with clear focus |
 | Project sidebar | White surface, selected row with pale blue tint and border |
 | Workspace | White surface, clear heading, section dividers |
 | Forms | Visible labels, 44px input height minimum, readable Thai helper text |
@@ -116,7 +111,7 @@ Keep Vue 3 Options API and Bootstrap 5; map CSS variables in public/style.css. P
 - Visible keyboard focus, meaningful labels, no color-only state, reduced-motion support.
 - Test at 1440px and 390px; no horizontal overflow; ensure sticky dock does not obscure controls or focus.
 - Verify actual Thai webfont rendering and logo contrast visually if approved.
-- Run npm run test:studio, node scripts/test-library-ui.js, npm run test:ui, and npx impeccable detect public --json. Detector results are supplementary; its static scan may not resolve Bootstrap's dynamically served CSS.
+- Run npm run test:studio, node scripts/test-library-ui.js, npm run test:ui, and npx impeccable detect public --json. Detector results are supplementary; its static scan may not resolve Bootstrap's dynamically served CSS. The cream-palette warning is an intentional exception: #F5F1DC is the owner-selected PSU Summer Color swatch, not a default neutral chosen by the designer.
 - Run existing regression suite after implementation; no changes to runtime behavior in a brand-only revision.
 
 ## 8. Implementation sequence

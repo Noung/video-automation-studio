@@ -1,6 +1,6 @@
 # Video Automation Studio — UI Design Guide
 
-For the PSU-aligned standard, see [SYSTEM-DESIGN.md](SYSTEM-DESIGN.md). The release candidate uses the owner-approved OAR identity and PSU palette/font.
+For the PSU-aligned standard, see [SYSTEM-DESIGN.md](SYSTEM-DESIGN.md). The release candidate uses the owner-approved OAR identity, PSU Summer Color palette and PSU Stidti font.
 
 ## Product character
 
@@ -8,7 +8,7 @@ Video Automation Studio is a local production tool, not a marketing site. The in
 
 ## Visual hierarchy
 
-- Use the PSU blue application header, white OAR logo alongside the product name, and neutral work surfaces.
+- Use the Summer deep blue application header, restrained orange metadata accent, white OAR logo alongside the product name, cream page and white work surfaces.
 - Keep the project list visually separate from the active workspace.
 - Use section dividers and spacing instead of nested cards.
 - Keep the primary production actions (Save, Run Demo, Run & Record) in the sticky action dock.
@@ -16,9 +16,9 @@ Video Automation Studio is a local production tool, not a marketing site. The in
 
 ## Tokens
 
-- Brand: `#1D3B6D`; strong brand: `#142B50`; secondary brand: `#406CB3`.
+- Brand: `#0046FF`; strong brand: `#001BB7`; decorative accent: `#FF8040`.
 - Ink: `#17243b`; muted text: `#56657b`.
-- Page: `#eef2f7`; surface: `#ffffff`; subtle surface: `#f7f9fc`.
+- Page: `#F5F1DC`; surface: `#FFFFFF`; subtle surface: `#FBFAF3`; selected tint: `#EEF2FF`.
 - Border: `#d8e0eb`; strong border: `#c5d0df`.
 - Success: `#13795b`; danger: `#b42335`; warning: `#9a6700`.
 - Corners are restrained: 6px controls, no decorative pill buttons except compact state badges.
@@ -55,4 +55,4 @@ npm run test:ui
 npx impeccable detect public --json
 ```
 
-Impeccable detector output should be empty. Bootstrap is served dynamically from `/vendor/bootstrap`, so the detector may print a linked-stylesheet resolution notice when scanning static files; this notice is expected and is not itself a finding.
+Impeccable detector output should have no unreviewed findings. The cream-palette warning is an intentional exception for the owner-selected PSU Summer Color page background. Bootstrap is served dynamically from `/vendor/bootstrap`, so the detector may print a linked-stylesheet resolution notice when scanning static files; this notice is expected and is not itself a finding.
