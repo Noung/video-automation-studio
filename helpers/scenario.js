@@ -21,16 +21,16 @@ function validate(project){
     if(s.action==='waitUrl'&&!validUrl(s.value))fail();
   }
 }
-async function runScenario(project,{headless=false,onStep=()=>{},onPause=async()=>{throw Error('Manual pause requires a controller');},signal,keepOpen=false}={}){
+async function runScenario(project,{headless=false,onStep=()=>{},onPause=async()=>{throw Error('Manual pause requires a controller');},signal,keepOpen=false,beforeNavigate,afterSteps,onCleanup}={}){
   validate(project);
-  const browser=await launchDemoBrowser({headless,viewport:headless?{width:1280,height:720}:null,blankStart:project.navigationMode==='manual'});
+  const browser=await launchDemoBrowser({headless,viewport:headless?{width:1280,height:720}:null,blankStart:project.navigationMode==='manual'||!!beforeNavigate});
   let closing;
   const close=()=>closing||(closing=browser.close());
   const abort=()=>{close().catch(()=>{});};
   signal?.addEventListener('abort',abort,{once:true});
   try{
     if(signal?.aborted)throw Error('Stopped');
-    const page=(project.navigationMode==='manual'?browser.context.pages().find(p=>p.url()==='about:blank'):browser.context.pages()[0])||await browser.context.newPage();
+    const page=(project.navigationMode==='manual'||beforeNavigate?browser.context.pages().find(p=>p.url()==='about:blank'):browser.context.pages()[0])||await browser.context.newPage();
     if(project.navigationMode==='manual'){
       await page.goto('about:blank');
       await page.bringToFront();
@@ -40,6 +40,8 @@ async function runScenario(project,{headless=false,onStep=()=>{},onPause=async()
     let demo;
     if(project.navigationMode!=='manual')demo=await createDemo(page,headless?{typingDelay:1,moveDuration:32}:{});
     const navigate=async url=>{await page.goto(url,{waitUntil:'domcontentloaded'});await demo.preparePage({waitMs:headless?10:2000});};
+    if(beforeNavigate)await beforeNavigate(page);
+    if(signal?.aborted)throw Error('Stopped');
     if(project.navigationMode==='manual'){
       if(headless)throw Error('Manual navigation requires visible Chrome');
       await manualNavigate(page,project.url,{signal});
@@ -63,8 +65,9 @@ async function runScenario(project,{headless=false,onStep=()=>{},onPause=async()
         case 'manualPause':await onPause();if(signal?.aborted)throw Error('Stopped');break;
       }
     }
+    if(afterSteps&&!signal?.aborted)await afterSteps(page);
     if(keepOpen&&!signal?.aborted){onStep('finished');await new Promise(resolve=>{browser.context.once('close',resolve);signal?.addEventListener('abort',resolve,{once:true});});}
     return true;
-  }finally{signal?.removeEventListener('abort',abort);await close();}
+  }finally{signal?.removeEventListener('abort',abort);try{await onCleanup?.();}finally{await close();}}
 }
 module.exports={validate,runScenario};

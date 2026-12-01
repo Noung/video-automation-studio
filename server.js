@@ -10,10 +10,12 @@ const {createAIProvider}=require('./helpers/ai-provider');
 const {generateScenario}=require('./helpers/ai-scenario');
 const {transfer}=require('./helpers/json-transfer');
 const {inspectScenario}=require('./helpers/scenario-validation');
+const {createOBSService}=require('./helpers/obs-service');
 const app = express();
 const root = __dirname;
 const data = process.env.VIDEO_PROJECTS_DIR || path.join(root,'projects');
 const ai=createAIProvider(process.env.VIDEO_AI_SETTINGS_FILE||path.join(root,'local-settings','ai.json'));
+const obs=createOBSService(process.env.VIDEO_OBS_SETTINGS_FILE||path.join(root,'local-settings','obs.json'));
 app.use(express.json({limit:'256kb'}));
 app.use('/vendor/vue',express.static(path.join(root,'node_modules/vue/dist')));
 app.use('/vendor/bootstrap',express.static(path.join(root,'node_modules/bootstrap/dist')));
@@ -46,6 +48,9 @@ app.post('/api/transfer', (req,res)=>{
 app.post('/api/validate',async(req,res)=>{
   try{res.json(await inspectScenario(req.body));}catch(e){res.status(400).json({error:e.message});}
 });
+app.get('/api/obs/settings',async(req,res)=>{res.set('Cache-Control','no-store').json(await obs.get());});
+app.put('/api/obs/settings',async(req,res)=>{try{res.json(await obs.save(req.body||{}));}catch{res.status(400).json({error:'Invalid OBS settings or unable to save locally'});}});
+app.post('/api/obs/test',async(req,res)=>{try{res.json(await obs.test(req.body||{}));}catch(e){res.status(400).json({error:e.message});}});
 async function save(req,res){
   const {name,url,description='',steps=[],authMode='none',navigationMode='direct',elements=[]}=req.body||{};
   if(!['none','manual'].includes(authMode)||(authMode==='manual'&&!validAuthUrl(url)))return res.status(400).json({error:'Invalid authentication settings'});
@@ -118,15 +123,39 @@ app.post('/api/run',async(req,res)=>{
   if(controller)return res.status(409).json({error:'Demo already running'});
   controller=new AbortController();
   const signal=controller.signal;
-  run={status:'running',step:0,total:project.steps.length,error:null};
+  const record=req.body?.record===true;
+  run={status:'running',step:0,total:project.steps.length,error:null,recording:record?'preparing':null};
   res.status(202).json(run);
-  runScenario(project,{signal,keepOpen:true,onPause:()=>new Promise(resolve=>{
+  let recording;
+  async function finishRecording(){
+    if(!recording)return;
+    try{
+      const output=await recording.stop();
+      if(output)run.outputPath=output;
+      if(run.recording==='recording')run.recording='saved';
+    }catch(e){run.recording='error';run.recordingError=e.message;throw e;}
+    finally{await recording.close();recording=null;}
+  }
+  (async()=>{
+    if(record){recording=await obs.openRecording();run.scene=recording.scene;}
+    if(signal.aborted)throw Error('Stopped');
+    return runScenario(project,{signal,keepOpen:true,
+      beforeNavigate:record?async page=>{
+        await page.bringToFront();
+        if(signal.aborted)throw Error('Stopped');
+        await recording.start();run.recording='recording';
+        await page.waitForTimeout(recording.leadInMs);
+      }:undefined,
+      afterSteps:record?async page=>{await page.waitForTimeout(recording.tailMs);await finishRecording();}:undefined,
+      onCleanup:record?finishRecording:undefined,
+      onPause:()=>new Promise(resolve=>{
     const finish=()=>{signal.removeEventListener('abort',finish);resumePause=null;resolve();};
     resumePause=finish;run.status='paused';signal.addEventListener('abort',finish,{once:true});if(signal.aborted)finish();
-  }),onStep:step=>{if(step==='finished')run.status='finished';else run.step=step;}})
+  }),onStep:step=>{if(step==='finished')run.status='finished';else run.step=step;}});
+  })()
     .then(()=>{run.status=signal.aborted?'stopped':'completed';})
-    .catch(e=>{run.status=signal.aborted?'stopped':'failed';run.error=signal.aborted?null:String(e.message).replace(/\x1b\[[0-9;]*m/g,'').slice(0,500);})
-    .finally(()=>{controller=null;});
+    .catch(e=>{run.status=signal.aborted?'stopped':'failed';run.error=signal.aborted?null:String(e.message).replace(/\x1b\[[0-9;]*m/g,'').slice(0,500);if(record&&run.recording==='preparing'){run.recording=signal.aborted?'cancelled':'error';run.recordingError=signal.aborted?null:e.message;}})
+    .finally(async()=>{try{await finishRecording();}catch{}finally{controller=null;}});
 });
 app.post('/api/run/stop',(req,res)=>{controller?.abort();res.json({ok:true});});
 app.post('/api/run/resume',(req,res)=>{

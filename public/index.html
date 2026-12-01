@@ -3,7 +3,17 @@
 <body><div id="app" v-cloak>
 <header><div class="container py-4"><div class="small text-uppercase opacity-75">Local workspace · Video production</div><h1 class="h3 mb-1">Video Automation Studio</h1><div>จัดการโปรเจกต์วิดีโอสาธิตเว็บแอปพลิเคชัน</div></div></header>
 <main class="container py-4">
-<div class="d-flex justify-content-end mb-3"><button class="btn btn-outline-primary" type="button" @click="openAI">⚙ AI Provider Settings</button></div>
+<div class="d-flex justify-content-end gap-2 flex-wrap mb-3"><button class="btn btn-outline-primary" type="button" @click="openAI">⚙ AI Provider Settings</button><button class="btn btn-outline-primary" type="button" @click="openOBS">OBS Settings</button></div>
+<section v-if="obsOpen" class="card p-4 mb-4">
+<div class="d-flex justify-content-between align-items-center mb-3"><div><h2 class="h5 mb-1">OBS Settings</h2><small class="text-secondary">Local OBS WebSocket v5 · 127.0.0.1</small></div><button type="button" class="btn-close" aria-label="ปิด OBS Settings" :disabled="obsBusy" @click="closeOBS"></button></div>
+<form @submit.prevent="saveOBS"><fieldset :disabled="obsBusy">
+<label for="obsPort" class="form-label">Server Port</label><input id="obsPort" type="number" min="1" max="65535" class="form-control mb-3" v-model.number="obs.port" required>
+<label for="obsPassword" class="form-label">Server Password</label><div class="input-group mb-2"><input id="obsPassword" :type="obsShowPassword?'text':'password'" class="form-control" v-model="obs.password" autocomplete="off" :placeholder="obs.hasPassword?'บันทึกรหัสไว้แล้ว (เว้นว่างเพื่อใช้เดิม)':'รหัส WebSocket จาก OBS'" :disabled="obs.clearPassword"><button type="button" class="btn btn-outline-secondary" @click="obsShowPassword=!obsShowPassword">{{obsShowPassword?'ซ่อน':'แสดง'}}</button></div>
+<label v-if="obs.hasPassword" class="form-check-label small mb-3"><input type="checkbox" class="form-check-input me-1" v-model="obs.clearPassword">ลบรหัสที่บันทึกไว้</label>
+<div class="row g-3 mb-3"><div class="col-sm-6"><label for="obsLead" class="form-label">Lead-in (ms)</label><input id="obsLead" class="form-control" type="number" min="0" max="10000" v-model.number="obs.leadInMs" required></div><div class="col-sm-6"><label for="obsTail" class="form-label">Tail (ms)</label><input id="obsTail" class="form-control" type="number" min="0" max="30000" v-model.number="obs.tailMs" required></div></div>
+<p class="small text-secondary">เปิด OBS และ Tools → WebSocket Server Settings ก่อนทดสอบ เลือก Scene, Capture Source, Recording Path และปิด Mic/Aux และ Desktop Audio ตามต้องการใน OBS โดยตรง</p>
+<div class="d-flex flex-wrap gap-2"><button type="button" class="btn btn-outline-primary" @click="testOBS">Test OBS Connection</button><button type="submit" class="btn btn-primary">Save OBS Settings</button></div>
+</fieldset><div v-if="obsMessage" class="alert mt-3 mb-0" :class="obsFailed?'alert-danger':'alert-success'">{{obsMessage}}</div></form></section>
 <section v-if="aiOpen" class="card p-4 mb-4">
 <div class="d-flex justify-content-between align-items-center mb-3"><div><h2 class="h5 mb-1">AI Provider Settings</h2><small class="text-secondary">OpenAI-Compatible API</small></div><button class="btn-close" type="button" aria-label="ปิด" :disabled="aiBusy" @click="closeAI"></button></div>
 <form @submit.prevent="saveAI">
@@ -116,7 +126,8 @@
 <div v-for="i in validationReport.issues" class="small border-bottom py-2 text-break" :class="i.level==='error'?'text-danger':'text-warning-emphasis'"><strong>{{i.scope}}</strong> — {{i.message}}</div>
 <details class="mt-2"><summary class="small">ผลตรวจสอบรายขั้นตอน</summary><div v-for="r in validationReport.rows" class="small d-flex justify-content-between border-bottom py-1"><span>{{r.scope}}</span><span :class="r.status==='pass'?'text-success':r.status==='error'?'text-danger':'text-warning-emphasis'">{{r.status.toUpperCase()}}</span></div></details>
 </div></div>
-<div class="d-flex flex-wrap gap-2"><button class="btn btn-primary" :disabled="busy">บันทึกโปรเจกต์</button><button type="button" class="btn btn-success" :disabled="!draft.id||busy||browserBusy||validationBusy||pendingPick" @click="startRun">▶ Run Demo</button><button type="button" class="btn btn-outline-secondary" @click="create">ล้างแบบฟอร์ม</button></div>
+<div v-if="run.recording" class="alert alert-secondary small text-break"><strong>OBS: {{run.recording}}</strong><div v-if="run.scene">Scene: {{run.scene}}</div><div v-if="run.outputPath">ไฟล์: {{run.outputPath}}</div><div v-if="run.recordingError" class="text-danger">{{run.recordingError}}</div></div>
+<div class="d-flex flex-wrap gap-2"><button class="btn btn-primary" :disabled="busy">บันทึกโปรเจกต์</button><button type="button" class="btn btn-success" :disabled="!draft.id||busy||browserBusy||validationBusy||pendingPick" @click="startRun(false)">▶ Run Demo</button><button type="button" class="btn btn-danger" :disabled="!draft.id||busy||browserBusy||validationBusy||pendingPick" @click="startRun(true)">● Run &amp; Record</button><button type="button" class="btn btn-outline-secondary" @click="create">ล้างแบบฟอร์ม</button></div>
 </form></section></div>
-</main><footer class="container text-secondary small py-4">Video Automation Studio · Phase 5.5 · ข้อมูลเก็บบนเครื่องของคุณ</footer></div>
+</main><footer class="container text-secondary small py-4">Video Automation Studio · Phase 6 · ข้อมูลเก็บบนเครื่องของคุณ</footer></div>
 <script src="/vendor/vue/vue.global.prod.js"></script><script src="/app.js"></script></body></html>

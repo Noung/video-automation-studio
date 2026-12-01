@@ -9,6 +9,10 @@ Run `npm run demo:local` to view the sample, or `npm run test:local` for the aut
 
 ## Current capabilities
 
+### OBS Integration (Phase 6)
+
+Open OBS Studio and enable Tools > WebSocket Server Settings > Enable WebSocket server. Use authentication and enter the port (default 4455) and password in OBS Settings in Studio, test and save. Only localhost is supported. Select the desired scene and capture source in OBS and verify its preview, recording directory, format and audio mixer before recording. Run Demo remains unrecorded; Run & Record starts OBS after the dedicated blank Chrome tab is ready, waits the configurable lead-in, runs the scenario, waits the configurable tail, and stops recording before leaving the final Chrome window open. Stop/Close or scenario failures also attempt to stop a recording started by Studio. Existing OBS recordings are refused. Do not manually restart recordings during Studio runs. If a connection or command fails, verify OBS recording status manually. The output path returned by OBS appears in Studio. OBS owns the actual recording settings and files; Studio does not launch OBS, select scenes, configure sources, mute audio or change OBS output paths. The local password file `local-settings/obs.json` is Git-ignored but not encrypted. Test with `npm run test:obs` (mock, no recording).
+
 ### Advanced Scenario Validation (Phase 5.5)
 
 Use Validate Scenario in the project editor to check configuration, step parameters, library compatibility and CSS syntax. Syntax is checked in an isolated headless Chrome blank page, not the target website. Reports show per-step statuses, warnings and errors, plus estimated animation/explicit wait duration, conditional wait budgets and manual pause counts. Run Demo in the editor checks again, blocks errors and requires confirmation for warnings. Static checks cannot confirm that elements exist or are unique on the real page, that authentication is valid, or that the estimated duration matches the recording. The existing run API still performs its own basic structure validation. Run `npm run test:validation` for offline tests.
