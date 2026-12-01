@@ -49,19 +49,25 @@ async function main(){
       return {noOverflow:document.documentElement.scrollWidth<=innerWidth+1,sideTop:side.top,sideBottom:side.bottom,workTop:work.top,buttons:[...document.querySelectorAll('.action-dock-buttons .btn')].every(b=>b.getBoundingClientRect().height>=40)};
     });
     assert.equal(mobileMetrics.noOverflow,true);assert.ok(mobileMetrics.sideBottom<=mobileMetrics.workTop+1);assert.equal(mobileMetrics.buttons,true);
-    // About opens separately so an unsaved draft remains intact.
+    // About uses the same tab and warns before leaving an unsaved draft.
+    const subtitle=await desktop.locator('.brand-title p').innerText();
+    const pageCount=desktop.context().pages().length;
     await desktop.locator('#name').fill('Unsaved UI draft');
-    const aboutPromise=desktop.waitForEvent('popup');
+    desktop.once('dialog',dialog=>dialog.dismiss());
     await desktop.getByRole('link',{name:/About/}).click();
-    const about=await aboutPromise;
-    await about.waitForLoadState();
-    assert.match(about.url(),/\/about\.html$/);
-    assert.equal(await about.getByRole('heading',{name:'เกี่ยวกับโครงการ'}).isVisible(),true);
-    assert.equal(await about.locator('footer').innerText(),'สำนักวิทยบริการ มหาวิทยาลัยสงขลานครินทร์ วิทยาเขตปัตตานี\n© 2569 สงวนลิขสิทธิ์ทุกประการ');
     assert.equal(await desktop.locator('#name').inputValue(),'Unsaved UI draft');
-    await about.setViewportSize({width:390,height:844});
-    assert.equal(await about.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
-    await about.close();
+    await desktop.locator('#name').fill('UI Test');
+    await desktop.getByRole('link',{name:/About/}).click();
+    await desktop.waitForURL('**/about.html');
+    assert.equal(desktop.context().pages().length,pageCount);
+    assert.equal(await desktop.locator('.brand-title p').innerText(),subtitle);
+    assert.equal(await desktop.getByRole('heading',{name:'เกี่ยวกับโครงการ'}).isVisible(),true);
+    assert.equal(await desktop.locator('footer').innerText(),'สำนักวิทยบริการ มหาวิทยาลัยสงขลานครินทร์ วิทยาเขตปัตตานี\n© 2569 สงวนลิขสิทธิ์ทุกประการ');
+    await desktop.setViewportSize({width:390,height:844});
+    assert.equal(await desktop.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    await desktop.getByRole('link',{name:'เปิด Studio'}).click();
+    await desktop.waitForURL(base+'/');
+    await desktop.locator('#name').waitFor();
     assert.equal(await desktop.locator('footer').innerText(),'สำนักวิทยบริการ มหาวิทยาลัยสงขลานครินทร์ วิทยาเขตปัตตานี\n© 2569 สงวนลิขสิทธิ์ทุกประการ');
     // Simulate run states without opening Chrome or recording.
     const notices=await browser.newPage({viewport:{width:1440,height:1000}});
