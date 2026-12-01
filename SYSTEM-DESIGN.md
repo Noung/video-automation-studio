@@ -1,6 +1,6 @@
 # Video Automation Studio — PSU-aligned UI Design System
 
-Status: owner-approved PSU Summer Color / OAR brand baseline, implemented in the release candidate.
+Status: owner-approved PSU Summer Color / OAR brand baseline for v1.0.0.
 Scope: visual identity, interaction and frontend components, not backend architecture.
 
 ## 1. Source of truth

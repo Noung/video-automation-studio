@@ -1,5 +1,9 @@
 # Video Automation Studio
 
+[ภาษาไทย](README.th.md) · [Development status](DEVELOPMENT-STATUS.md) · [Changelog](CHANGELOG.md) · [Deployment guide (Thai)](DEPLOYMENT.th.md)
+
+**v1.0.0 — PSU Edition.** Local Windows release; not a public or multi-user web service.
+
 Local Windows tool for repeatable web application training demos using Node.js, Playwright and Chrome.
 
 ## Getting started
@@ -13,7 +17,7 @@ Start with `npm start`, then open http://127.0.0.1:3210. The About link opens th
 
 ### PSU/OAR brand assets (local setup)
 
-The release candidate uses PSU Summer Color and the OAR identity. With the authorized PSU reference collection in `psu-brand/`, run `npm run setup:brand` on Windows to prepare the white OAR logo and PSU Stidti regular/bold webfonts locally. Both the reference collection and generated `public/brand-local/` are Git-ignored. The app remains usable with an OAR text label and system fonts when assets are absent. Do not redistribute the original assets without confirming permission. See SYSTEM-DESIGN.md.
+The release uses PSU Summer Color and the OAR identity. With the authorized PSU reference collection in `psu-brand/`, run `npm run setup:brand` on Windows to prepare the white OAR logo and PSU Stidti regular/bold webfonts locally. Both the reference collection and generated `public/brand-local/` are Git-ignored. The app remains usable with an OAR text label and system fonts when assets are absent. Do not redistribute the original assets without confirming permission. See SYSTEM-DESIGN.md.
 
 ### OBS Integration (Phase 6)
 
@@ -65,10 +69,8 @@ Try the local fixture at `file:///D:/Video-Automation/fixtures/demo-form.html` w
 - Dedicated persistent Chrome profile, translation disabled, sandbox enabled.
 - Direct navigation and page preparation.
 
-## Roadmap
+## Release status
 
-- Visual element picker and AI-assisted scenario import.
-- Manual address-bar navigation via Windows automation.
-- AI-assisted script creation and OBS recording workflow.
+The initial roadmap is complete. See DEVELOPMENT-STATUS.md for limitations and future work. Run npm test for the full offline regression suite.
 
 Browser profiles and recordings are local only and must never be committed.

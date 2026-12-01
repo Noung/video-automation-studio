@@ -1,8 +1,8 @@
 {
   "name": "video-automation",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Local Windows studio for repeatable web application training videos",
+  "main": "server.js",
   "scripts": {
     "demo": "node scripts/demo-google.js",
     "demo:local": "node scripts/demo-local.js",
@@ -20,7 +20,7 @@
     "test:obs": "node scripts/test-obs.js",
     "test:ui": "node scripts/test-ui.js",
     "test:local": "node scripts/demo-local.js --test",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "npm run test:local && npm run test:studio && npm run test:scenario && npm run test:auth && npm run test:picker && npm run test:ai && npm run test:ai-scenario && npm run test:transfer && npm run test:validation && npm run test:obs && npm run test:ui && node scripts/test-blank-start.js && node scripts/test-library-ui.js"
   },
   "keywords": [],
   "author": "",
