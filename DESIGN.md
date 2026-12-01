@@ -8,7 +8,7 @@ Video Automation Studio is a local production tool, not a marketing site. The in
 
 ## Visual hierarchy
 
-- Use the Summer deep blue application header, restrained orange metadata accent, white OAR logo alongside the product name, cream page and white work surfaces.
+- Use the Summer deep blue application header, pale blue metadata (#E1E7FF), white OAR logo alongside the product name, cream page and white work surfaces. Reserve orange for future restrained accents.
 - Keep the project list visually separate from the active workspace.
 - Use section dividers and spacing instead of nested cards.
 - Keep the primary production actions (Save, Run Demo, Run & Record) in the sticky action dock.
@@ -35,6 +35,7 @@ Video Automation Studio is a local production tool, not a marketing site. The in
 - Every destructive action must remain visually distinct and require confirmation where data loss is possible.
 - Disabled states should remain legible.
 - Settings panels can appear above the workspace but should not obscure active work.
+- Success notices and inactive non-error run statuses dismiss automatically after 8 seconds; errors and OBS output can be dismissed manually. Never hide active Stop/Resume controls. About opens in a new tab to preserve the current draft.
 - Element Library, AI Generator, Scenario Editor, Validation, and recording controls retain their existing behavior; UI work must not change automation semantics.
 
 ## Responsive behavior

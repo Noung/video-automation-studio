@@ -7,6 +7,8 @@ Local Windows tool for repeatable web application training demos using Node.js, 
 Run `npm ci`, then `npm run setup:browser` and choose Light in Chrome Appearance.
 Run `npm run demo:local` to view the sample, or `npm run test:local` for the automated test.
 
+Start with `npm start`, then open http://127.0.0.1:3210. The About link opens the Thai project overview, installation and usage guide in a separate tab without discarding the current draft.
+
 ## Current capabilities
 
 ### PSU/OAR brand assets (local setup)

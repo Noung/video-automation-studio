@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>About · Video Automation Studio</title>
+  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="app-header"><div class="container app-header-inner">
+  <div class="brand-identity"><div class="brand-lockup"><img class="brand-logo" src="/brand-local/oar-white.png" alt="สำนักวิทยบริการ มหาวิทยาลัยสงขลานครินทร์" width="2172" height="724" onerror="this.hidden=true"><span class="brand-fallback">สำนักวิทยบริการ<br>มหาวิทยาลัยสงขลานครินทร์</span></div>
+  <div class="brand-title"><h1>Video Automation Studio</h1><p>เกี่ยวกับโครงการและคู่มือเริ่มต้นใช้งาน</p><div class="header-meta">Local workspace · Video production</div></div></div>
+  <div class="header-actions"><a class="btn btn-header" href="/">เปิด Studio</a></div>
+</div></header>
+<main class="container about-main">
+  <article class="about-content">
+    <section class="studio-section">
+      <h2>เกี่ยวกับโครงการ</h2>
+      <p>Video Automation Studio เป็นเครื่องมือสำหรับสร้างวิดีโอสาธิตการใช้งานเว็บแอปพลิเคชันบนเครื่อง Windows โดยแยกการควบคุมหน้าจอออกจากการบรรยาย ช่วยให้ผู้ผลิตสื่อกำหนดขั้นตอนการคลิก พิมพ์ข้อความภาษาไทย เลื่อนหน้าจอ และรอผลลัพธ์ได้อย่างเป็นระบบ สามารถทำซ้ำและตรวจสอบก่อนบันทึกวิดีโอด้วย OBS Studio แล้วนำไฟล์ไปบรรยายเสียงและตัดต่อภายหลังได้</p>
+      <p class="mb-0">พัฒนาสำหรับงานผลิตสื่อของสำนักวิทยบริการ มหาวิทยาลัยสงขลานครินทร์ วิทยาเขตปัตตานี โดยใช้ Node.js, Express, Vue 3, Bootstrap 5, Playwright และ OBS WebSocket ร่วมกับ AutoHotkey v2 สำหรับการพิมพ์ URL ใน Address Bar และรองรับ AI Provider ที่เข้ากันได้กับ OpenAI API</p>
+    </section>
+    <section class="studio-section">
+      <h2>ความสามารถหลัก</h2>
+      <ul class="mb-0">
+        <li>จัดการโปรเจกต์และ Scenario พร้อมนำเข้าและส่งออก JSON</li>
+        <li>Visual Element Picker และ Element Library สำหรับเก็บ CSS Selector และ Fallback Selectors</li>
+        <li>ควบคุม Chrome ด้วยการเคลื่อนเมาส์ การคลิก การพิมพ์ภาษาไทย และการรอเงื่อนไข รองรับ Manual Pause</li>
+        <li>เตรียม Login Session สำหรับระบบ SSO/MFA ด้วยตนเอง</li>
+        <li>AI Scenario Generator สร้างขั้นตอนจากคำสั่งภาษาธรรมชาติและข้อมูล Element Library โดยให้ผู้ใช้ตรวจสอบก่อนนำไปใช้</li>
+        <li>Scenario Validation ตรวจโครงสร้างและพารามิเตอร์ก่อนรัน พร้อม Run Demo และ Run &amp; Record</li>
+      </ul>
+    </section>
+    <section class="studio-section" id="installation">
+      <h2>1. การติดตั้งบน Windows</h2>
+      <p>เตรียม Windows 11, Node.js 22 (รุ่นที่ใช้ทดสอบ), npm, Git และ Google Chrome สำหรับการใช้งานพื้นฐาน ติดตั้ง OBS Studio ที่รองรับ WebSocket v5 หากต้องการบันทึกอัตโนมัติ และ AutoHotkey v2 หากต้องการ Manual Navigation</p>
+      <p>ขอสิทธิ์เข้าถึง <a href="https://github.com/Noung/video-automation-studio" target="_blank" rel="noopener">GitHub Repository</a> ก่อนดาวน์โหลดหรือ clone โครงการ (Repository เป็น private) จากนั้นเปิด Terminal ในโฟลเดอร์โปรเจกต์ เช่น D:\Video-Automation แล้วรันคำสั่ง:</p>
+      <pre><code>npm ci
+npm run setup:browser</code></pre>
+      <p>เมื่อ Chrome เปิดหน้า Appearance ให้เลือก Light แล้วกลับมาที่ Terminal กด Enter เพื่อบันทึกและปิด Chrome ของ Studio</p>
+      <h3>เตรียม PSU Brand (ถ้ามีไฟล์ที่ได้รับอนุญาต)</h3>
+      <p>วางชุดทรัพยากรในโฟลเดอร์ <code>psu-brand/</code> แล้วรัน:</p>
+      <pre><code>npm run setup:brand</code></pre>
+      <p>หากไม่มีทรัพยากรดังกล่าว ระบบยังใช้งานได้ด้วยฟอนต์สำรองและข้อความชื่อสำนักวิทยบริการ</p>
+      <h3>Manual Navigation (ทางเลือก)</h3>
+      <pre><code>winget install --id AutoHotkey.AutoHotkey --exact</code></pre>
+      <h3>เปิดใช้งาน Studio</h3>
+      <pre><code>npm start</code></pre>
+      <p class="mb-0">เปิด <a href="http://127.0.0.1:3210">http://127.0.0.1:3210</a> ใน Chrome โดยเปิด Terminal ค้างไว้ระหว่างใช้งาน เมื่อต้องการปิด Server ให้หยุดงานและปิด Chrome สำหรับสาธิตก่อน แล้วกด Ctrl+C ใน Terminal</p>
+    </section>
+    <section class="studio-section" id="settings">
+      <h2>2. การตั้งค่า AI และ OBS</h2>
+      <h3>AI Provider (ทางเลือก)</h3>
+      <ol>
+        <li>เปิด AI Provider บน Header และกรอก Provider Name, API Base URL, API Key และ Model ID ของผู้ให้บริการ</li>
+        <li>ค่าเริ่มต้นสำหรับ dotBLUE AI: Base URL <code>https://ai.psu.blue/v1</code> และ Model ID <code>PSU-LLM/psu-gemma</code> โดยต้องมี API Key ที่ได้รับอนุญาต</li>
+        <li>กด Test Connection แล้ว Save Settings เมื่อเชื่อมต่อสำเร็จ การทดสอบและสร้าง Scenario อาจใช้โควตาของผู้ให้บริการ</li>
+      </ol>
+      <h3>OBS Settings (สำหรับ Run &amp; Record)</h3>
+      <ol class="mb-0">
+        <li>เปิด OBS Studio เลือก Tools → WebSocket Server Settings แล้วเปิด Enable WebSocket server พร้อม Authentication</li>
+        <li>เปิด OBS Settings ใน Studio กรอก Server Port (ค่าเริ่มต้น 4455) และ Server Password จาก OBS แล้วกด Test OBS Connection และ Save OBS Settings</li>
+        <li>กำหนด Lead-in และ Tail ตามต้องการ หน่วยมิลลิวินาที</li>
+        <li>ตั้งค่า Scene, Capture Source, Recording Path, รูปแบบไฟล์ และ Audio Mixer ใน OBS โดยตรง ตรวจ Preview และปิดเสียงที่ไม่ต้องการก่อนเริ่มบันทึก</li>
+      </ol>
+    </section>
+    <section class="studio-section" id="workflow">
+      <h2>3. ขั้นตอนการสร้างวิดีโอ</h2>
+      <ol class="mb-0">
+        <li><strong>สร้างโปรเจกต์:</strong> ระบุชื่อ URL และรายละเอียด เลือก Direct Access หรือ Manual Navigation แล้วบันทึก</li>
+        <li><strong>เตรียม Login Session (ถ้าจำเป็น):</strong> เลือก Manual Login / MFA กด Prepare Login Session เข้าสู่ระบบใน Chrome ด้วยตนเอง แล้วกด Close Login Browser โดยไม่ Logout</li>
+        <li><strong>เตรียมองค์ประกอบ:</strong> เปิด Element Library เพิ่มชื่อ ประเภท และ Actions ที่รองรับ ใช้ Pick Element เพื่อเลือก Selector; Alt+P สลับ Picker / Navigation Mode</li>
+        <li><strong>สร้าง Scenario:</strong> เพิ่มและเรียงขั้นตอนด้วยตนเอง หรือเปิด AI Scenario Generator ระบุคำสั่ง กด Generate Scenario ตรวจ Preview แล้วเลือกต่อท้ายหรือแทนที่ Scenario</li>
+        <li><strong>ตรวจสอบ:</strong> บันทึกโปรเจกต์ กด Validate Scenario แก้ข้อผิดพลาด และพิจารณาคำเตือน จากนั้นกด Run Demo เพื่อซ้อมโดยไม่บันทึก</li>
+        <li><strong>บันทึก:</strong> ปิด Chrome รอบซ้อมด้วย Stop / Close เตรียม OBS แล้วกด Run &amp; Record ระบบเริ่มและหยุดการบันทึกตาม Scenario; ตรวจไฟล์ที่ OBS บันทึก และปิด Chrome เมื่อเสร็จ</li>
+        <li><strong>ผลิตสื่อ:</strong> นำไฟล์วิดีโอไปบรรยายเสียงและตัดต่อภายหลังตามต้องการ</li>
+      </ol>
+    </section>
+    <section class="studio-section">
+      <h2>4. ข้อมูลและข้อควรระวัง</h2>
+      <ul class="mb-0">
+        <li>โปรเจกต์เก็บใน <code>projects/</code> และ Chrome Session ใน <code>chrome-profile/</code> บนเครื่อง ทุกโปรเจกต์ใช้ Chrome Profile เดียวกัน</li>
+        <li>API Key และ OBS Password เก็บใน <code>local-settings/</code> โดยไม่ได้เข้ารหัสที่ไฟล์ จึงต้องจำกัดสิทธิ์เข้าถึงเครื่องและไม่เผยแพร่โฟลเดอร์ดังกล่าว</li>
+        <li>AI Provider ได้รับ URL คำสั่ง และข้อมูลอธิบายองค์ประกอบที่จำเป็น ไม่ส่ง CSS Selector หรือ Cookie ในคำขอสร้าง Scenario ห้ามใส่ข้อมูลลับหรือ OTP ในคำสั่ง</li>
+        <li>ตรวจสอบ JSON ก่อนแชร์ เพราะอาจมี URL, Selector และข้อความสาธิต ใช้บัญชีทดสอบเมื่อทำได้</li>
+        <li>Validation ไม่ยืนยันว่าองค์ประกอบมีอยู่จริงบนเว็บไซต์; Picker ไม่รองรับ iframe และ Shadow DOM</li>
+        <li>Studio ไม่เปิด OBS หรือกำหนด Scene/เสียง/ตำแหน่งไฟล์ให้เอง หากบันทึกผิดพลาดให้ตรวจสถานะใน OBS โดยตรง</li>
+      </ul>
+    </section>
+    <section class="studio-section">
+      <h2>5. การแก้ปัญหาเบื้องต้น</h2>
+      <ul class="mb-0">
+        <li>เปิดหน้าเว็บไม่ได้: ตรวจว่า Terminal ที่รัน npm start ยังทำงานอยู่ และไม่มีโปรแกรมอื่นใช้ Port 3210</li>
+        <li>เลือกองค์ประกอบไม่ได้: ปิด Chrome รอบ Login หรือ Demo ก่อน และตรวจ URL/Selector</li>
+        <li>AI เชื่อมต่อไม่ได้: ตรวจ Base URL, Model ID, API Key และโควตา</li>
+        <li>OBS เชื่อมต่อไม่ได้: ตรวจว่า OBS เปิดอยู่ เปิด WebSocket server และใช้ Port/Password ถูกต้อง</li>
+        <li>หน้าเว็บยังแสดงธีมเดิมหลังอัปเดต: กด Ctrl+F5 เพื่อโหลดทรัพยากรใหม่</li>
+      </ul>
+    </section>
+  </article>
+</main>
+<footer class="container app-footer"><div>สำนักวิทยบริการ มหาวิทยาลัยสงขลานครินทร์ วิทยาเขตปัตตานี</div><div>© 2569 สงวนลิขสิทธิ์ทุกประการ</div></footer>
+</body>
+</html>

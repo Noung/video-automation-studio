@@ -41,7 +41,7 @@ button,input,select,textarea{font:inherit}
 .brand-title{min-width:0}
 .app-header h1{font-size:clamp(1.75rem,3vw,2.25rem);font-weight:700;line-height:1.25;margin:0 0 .3rem}
 .app-header p{margin:0;color:#f5f1dc;font-size:1rem}
-.header-meta{margin-top:.55rem;color:var(--psu-summer-orange);font-size:.875rem;font-weight:700}
+.header-meta{margin-top:.55rem;color:#e1e7ff;font-size:.875rem;font-weight:400}
 .header-actions{display:flex;gap:.65rem;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}
 .btn-header{min-height:42px;border:1px solid rgba(255,255,255,.42);color:#fff;background:rgba(255,255,255,.06);padding:.5rem .9rem}
 .btn-header:hover,.btn-header:focus{color:#fff;background:rgba(255,255,255,.13);border-color:#fff}
@@ -114,10 +114,23 @@ textarea.form-control{min-height:auto}
 .alert-warning{color:#765100;background:#fff8e6;border-color:#efd89b}
 .alert-info{color:#164f78;background:#edf7fd;border-color:#b9dcef}
 .alert-secondary{color:#40506a;background:#f4f6f9;border-color:#d9e0e9}
+.notice-bar{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.notice-bar>div,.notice-bar>span{min-width:0;overflow-wrap:anywhere}
+.notice-bar>.btn,.notice-bar>.btn-close{flex-shrink:0}
+.notice-bar>.btn-close{padding:.65rem}
 .list-group-item{border-color:var(--line);padding:.8rem .9rem}
 code{color:#8a3e65;background:#f7f1f4;padding:.08rem .25rem;border-radius:3px}
 details summary{cursor:pointer;color:var(--brand);font-weight:650}
 footer{max-width:1380px!important;color:var(--muted)!important}
+.app-footer{text-align:center;padding:1.5rem 1rem 2rem;font-size:.9rem;line-height:1.6}
+.about-main{max-width:1000px!important;padding-top:1.5rem;padding-bottom:1rem}
+.about-content{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+.about-content h2{font-size:1.4rem;font-weight:700;margin-bottom:.75rem}
+.about-content h3{font-size:1.1rem;font-weight:700;margin-top:1rem}
+.about-content li+li{margin-top:.45rem}
+.about-content pre{background:var(--surface-tint);border:1px solid var(--line);padding:1rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.about-content pre code{background:none;color:var(--ink);padding:0}
+.about-content a{overflow-wrap:anywhere}
 @media (max-width:991.98px){
   .app-header-inner{min-height:auto;align-items:flex-start;flex-direction:column;gap:1rem}
   .header-actions{justify-content:flex-start}

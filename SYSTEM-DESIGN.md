@@ -27,7 +27,7 @@ Exact colors from the selected PSU - Summer Color palette:
 |---|---|---|
 | Deep blue | #001BB7 | Header, primary hover/active |
 | Bright blue | #0046FF | Primary buttons, links, focus and checked controls |
-| Orange | #FF8040 | Header metadata accent on deep blue |
+| Orange | #FF8040 | Reserved for restrained decorative accents; not used in the header |
 | Cream | #F5F1DC | Page background |
 | White | #FFFFFF | Workspace surfaces and inverse text |
 
@@ -93,7 +93,7 @@ Retain existing desktop sidebar/workspace layout (260–330px sidebar, max works
 
 | Component | Standard |
 |---|---|
-| App header | Summer deep blue, white OAR logo and product name, orange metadata accent, AI/OBS settings with clear focus |
+| App header | Summer deep blue, white OAR logo and product name, pale blue metadata (#E1E7FF), AI/OBS settings and About link with clear focus |
 | Project sidebar | White surface, selected row with pale blue tint and border |
 | Workspace | White surface, clear heading, section dividers |
 | Forms | Visible labels, 44px input height minimum, readable Thai helper text |
@@ -101,7 +101,7 @@ Retain existing desktop sidebar/workspace layout (260–330px sidebar, max works
 | AI Generator | Distinct preview and explicit apply; never auto-run |
 | Validation | Text plus semantic color, counts and stale-result warning |
 | Action dock | Sticky Save, Run Demo, Run & Record; green demo, red recording |
-| Alerts | Text and semantic color; clear recovery action when available |
+| Alerts | Text and semantic color; dismissible notifications, success and inactive non-error run status auto-hide after 8 seconds; active controls, errors and OBS output remain available |
 
 Keep Vue 3 Options API and Bootstrap 5; map CSS variables in public/style.css. Preserve all existing event bindings, API contracts, browser automation, and project storage. No new paid dependency.
 
