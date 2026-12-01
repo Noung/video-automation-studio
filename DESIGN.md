@@ -1,5 +1,7 @@
 # Video Automation Studio — UI Design Guide
 
+For the proposed PSU-aligned target standard, see [SYSTEM-DESIGN.md](SYSTEM-DESIGN.md). The values below describe the existing release candidate until the brand revision is implemented.
+
 ## Product character
 
 Video Automation Studio is a local production tool, not a marketing site. The interface should feel calm, precise, trustworthy, and operational. Prioritize scanability and clear state over decoration.
