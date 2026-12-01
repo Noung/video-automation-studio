@@ -17,6 +17,7 @@
     "test:transfer": "node scripts/test-transfer.js",
     "test:validation": "node scripts/test-validation.js",
     "test:obs": "node scripts/test-obs.js",
+    "test:ui": "node scripts/test-ui.js",
     "test:local": "node scripts/demo-local.js --test",
     "test": "echo \"Error: no test specified\" && exit 1"
   },

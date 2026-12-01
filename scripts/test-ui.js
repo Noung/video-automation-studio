@@ -1,0 +1,37 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs/promises');
+const os=require('node:os');
+const path=require('node:path');
+const {chromium}=require('playwright');
+async function main(){
+  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'studio-ui-'));
+  process.env.VIDEO_PROJECTS_DIR=dir;
+  const server=require('../server').listen(0,'127.0.0.1');
+  let browser;
+  try{
+    await new Promise(resolve=>server.once('listening',resolve));
+    const base='http://127.0.0.1:'+server.address().port;
+    const r=await fetch(base+'/api/projects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'UI Test',url:'https://example.com',steps:[{action:'wait',ms:1000}],elements:[]})});
+    assert.equal(r.status,201);
+    browser=await chromium.launch({channel:'chrome',headless:true});
+    const desktop=await browser.newPage({viewport:{width:1440,height:1000}});
+    await desktop.goto(base);
+    await desktop.getByRole('button',{name:/UI Test/}).click();
+    const desktopMetrics=await desktop.evaluate(()=>{
+      const side=document.querySelector('.project-sidebar').getBoundingClientRect();
+      const work=document.querySelector('.workspace-panel').getBoundingClientRect();
+      return {noOverflow:document.documentElement.scrollWidth<=innerWidth+1,sideLeft:side.left,sideRight:side.right,workLeft:work.left,dock:!!document.querySelector('.action-dock')};
+    });
+    assert.equal(desktopMetrics.noOverflow,true);assert.ok(desktopMetrics.sideRight<desktopMetrics.workLeft);assert.equal(desktopMetrics.dock,true);
+    const mobile=await browser.newPage({viewport:{width:390,height:844}});
+    await mobile.goto(base);await mobile.getByRole('button',{name:/UI Test/}).click();
+    const mobileMetrics=await mobile.evaluate(()=>{
+      const side=document.querySelector('.project-sidebar').getBoundingClientRect();
+      const work=document.querySelector('.workspace-panel').getBoundingClientRect();
+      return {noOverflow:document.documentElement.scrollWidth<=innerWidth+1,sideTop:side.top,sideBottom:side.bottom,workTop:work.top,buttons:[...document.querySelectorAll('.action-dock-buttons .btn')].every(b=>b.getBoundingClientRect().height>=40)};
+    });
+    assert.equal(mobileMetrics.noOverflow,true);assert.ok(mobileMetrics.sideBottom<=mobileMetrics.workTop+1);assert.equal(mobileMetrics.buttons,true);
+    console.log('PASS: desktop two-column layout, mobile stacked layout, no horizontal overflow and release action targets');
+  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));await fs.rm(dir,{recursive:true,force:true});}
+}
+main().catch(e=>{console.error(e);process.exitCode=1;});

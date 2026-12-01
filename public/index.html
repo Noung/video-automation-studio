@@ -1,10 +1,9 @@
 <!doctype html>
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Video Automation Studio</title><link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css"><link rel="stylesheet" href="/style.css"></head>
 <body><div id="app" v-cloak>
-<header><div class="container py-4"><div class="small text-uppercase opacity-75">Local workspace · Video production</div><h1 class="h3 mb-1">Video Automation Studio</h1><div>จัดการโปรเจกต์วิดีโอสาธิตเว็บแอปพลิเคชัน</div></div></header>
-<main class="container py-4">
-<div class="d-flex justify-content-end gap-2 flex-wrap mb-3"><button class="btn btn-outline-primary" type="button" @click="openAI">⚙ AI Provider Settings</button><button class="btn btn-outline-primary" type="button" @click="openOBS">OBS Settings</button></div>
-<section v-if="obsOpen" class="card p-4 mb-4">
+<header class="app-header"><div class="container app-header-inner"><div><h1>Video Automation Studio</h1><p>สร้าง ตรวจสอบ และบันทึกวิดีโอสาธิตเว็บแอปจาก Scenario เดียว</p><div class="header-meta">Local workspace · Video production</div></div><div class="header-actions"><button class="btn btn-header" type="button" @click="openAI">AI Provider</button><button class="btn btn-header" type="button" @click="openOBS">OBS Settings</button></div></div></header>
+<main class="container studio-main">
+<section v-if="obsOpen" class="settings-panel mb-4">
 <div class="d-flex justify-content-between align-items-center mb-3"><div><h2 class="h5 mb-1">OBS Settings</h2><small class="text-secondary">Local OBS WebSocket v5 · 127.0.0.1</small></div><button type="button" class="btn-close" aria-label="ปิด OBS Settings" :disabled="obsBusy" @click="closeOBS"></button></div>
 <form @submit.prevent="saveOBS"><fieldset :disabled="obsBusy">
 <label for="obsPort" class="form-label">Server Port</label><input id="obsPort" type="number" min="1" max="65535" class="form-control mb-3" v-model.number="obs.port" required>
@@ -14,7 +13,7 @@
 <p class="small text-secondary">เปิด OBS และ Tools → WebSocket Server Settings ก่อนทดสอบ เลือก Scene, Capture Source, Recording Path และปิด Mic/Aux และ Desktop Audio ตามต้องการใน OBS โดยตรง</p>
 <div class="d-flex flex-wrap gap-2"><button type="button" class="btn btn-outline-primary" @click="testOBS">Test OBS Connection</button><button type="submit" class="btn btn-primary">Save OBS Settings</button></div>
 </fieldset><div v-if="obsMessage" class="alert mt-3 mb-0" :class="obsFailed?'alert-danger':'alert-success'">{{obsMessage}}</div></form></section>
-<section v-if="aiOpen" class="card p-4 mb-4">
+<section v-if="aiOpen" class="settings-panel mb-4">
 <div class="d-flex justify-content-between align-items-center mb-3"><div><h2 class="h5 mb-1">AI Provider Settings</h2><small class="text-secondary">OpenAI-Compatible API</small></div><button class="btn-close" type="button" aria-label="ปิด" :disabled="aiBusy" @click="closeAI"></button></div>
 <form @submit.prevent="saveAI">
 <fieldset :disabled="aiBusy">
@@ -30,16 +29,15 @@
 <div v-if="aiBusy" class="small text-secondary mt-3" role="status">กำลังดำเนินการ...</div>
 <div v-if="aiMessage" class="alert mt-3 mb-0" :class="aiFailed?'alert-danger':'alert-success'" role="status">{{aiMessage}}</div>
 </form></section>
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2"><div><h2 class="h4 mb-1">โปรเจกต์ของฉัน</h2><span class="text-secondary">{{projects.length}} โปรเจกต์</span></div><button class="btn btn-primary" @click="create">+ สร้างโปรเจกต์</button></div>
 <div v-if="message" class="alert" :class="failed?'alert-danger':'alert-success'" role="status">{{message}}</div>
 <div v-if="run.status==='paused'" class="alert alert-info d-flex align-items-center justify-content-between gap-2">หยุดรอผู้ใช้งาน ทำงานใน Chrome ให้เรียบร้อยแล้วกด Resume<button type="button" class="btn btn-primary" @click="resumeRun">▶ Resume</button></div>
 <div v-if="run.status!=='idle'" class="alert alert-secondary d-flex flex-wrap align-items-center justify-content-between gap-2" role="status"><div><strong>{{run.status.startsWith('auth-')?'Login Session':'Demo'}}: {{run.status}}</strong><span v-if="!run.status.startsWith('auth-')"> · {{run.step||0}} / {{run.total||0}}</span><div v-if="run.status==='auth-ready'">เข้าสู่ระบบและยืนยัน MFA ใน Chrome ด้วยตนเอง จากนั้นกลับมากด Close Login Browser</div><div v-if="run.status==='auth-closed'">ปิดหน้าต่าง Login แล้ว โปรดตรวจสอบ Session เมื่อเปิดใหม่</div><div v-if="run.error" class="small text-danger text-break">{{run.error}}</div></div><button v-if="browserBusy" class="btn btn-danger btn-sm" @click="stopRun">{{run.status.startsWith('auth-')?'Close Login Browser':'Stop / Close'}}</button></div>
-<div class="row g-4"><section class="col-lg-5"><input class="form-control mb-3" v-model="search" placeholder="ค้นหาโปรเจกต์" aria-label="ค้นหาโปรเจกต์">
-<div v-if="!filtered.length" class="card p-4 text-secondary">ยังไม่มีโปรเจกต์ที่ตรงกับการค้นหา</div>
-<div v-for="p in filtered" :key="p.id" class="card project mb-3 p-3" :class="draft.id===p.id?'selected':''"><button class="btn text-start p-0" @click="edit(p)"><strong>{{p.name}}</strong><div class="small text-secondary text-break mt-1">{{p.url}}</div></button><div class="d-flex align-items-center justify-content-between mt-3"><small class="text-secondary">{{p.steps.length}} ขั้นตอน</small><div><button class="btn btn-sm btn-outline-secondary me-2" @click="duplicate(p)">ทำสำเนา</button><button class="btn btn-sm btn-outline-danger" @click="remove(p)">ลบ</button></div></div></div>
-</section><section class="col-lg-7"><form class="card p-4" @submit.prevent="save">
-<h2 class="h5 mb-4">{{draft.id?'แก้ไขโปรเจกต์':'โปรเจกต์ใหม่'}}</h2>
-<div class="border rounded p-3 mb-3">
+<div class="studio-layout"><aside class="project-sidebar"><div class="sidebar-head"><div><h2>โปรเจกต์ของฉัน</h2><span>{{projects.length}} โปรเจกต์</span></div><button class="btn btn-primary btn-sm" @click="create">+ สร้าง</button></div><input class="form-control mb-3" v-model="search" placeholder="ค้นหาโปรเจกต์" aria-label="ค้นหาโปรเจกต์">
+<div v-if="!filtered.length" class="empty-state">ยังไม่มีโปรเจกต์ที่ตรงกับการค้นหา</div>
+<div v-for="p in filtered" :key="p.id" class="project-row" :class="draft.id===p.id?'selected':''"><button class="project-open" @click="edit(p)"><strong>{{p.name}}</strong><span>{{p.url}}</span></button><div class="project-meta"><small>{{p.steps.length}} ขั้นตอน</small><div><button class="btn btn-sm btn-link-secondary" @click="duplicate(p)">ทำสำเนา</button><button class="btn btn-sm btn-link-danger" @click="remove(p)">ลบ</button></div></div></div>
+</aside><section class="workspace-panel"><form class="workspace-form" @submit.prevent="save">
+<div class="workspace-head"><div><h2>{{draft.id?'แก้ไขโปรเจกต์':'โปรเจกต์ใหม่'}}</h2><p>{{draft.id?'ปรับรายละเอียด สร้าง Scenario และตรวจสอบก่อนถ่ายทำ':'เริ่มจากชื่อระบบและ URL แล้วค่อยสร้าง Scenario'}}</p></div><span class="state-pill" :class="draft.id?'state-saved':'state-draft'">{{draft.id?'Saved project':'New draft'}}</span></div>
+<div class="studio-section utility-section">
 <strong class="d-block mb-2">JSON Import / Export</strong>
 <div class="d-flex flex-wrap gap-2">
 <button type="button" class="btn btn-sm btn-outline-primary" :disabled="busy||pendingPick||!draft.url" @click="exportJSON('project')">Export Project</button>
@@ -50,12 +48,13 @@
 <input ref="importScenario" type="file" accept=".json,application/json" hidden @change="importJSON('scenario',$event)">
 </div><p class="small text-secondary mt-2 mb-0">ส่งออกฉบับร่างปัจจุบัน · นำเข้าโปรเจกต์เป็นฉบับร่างใหม่ · ตรวจสอบก่อนบันทึกและรัน</p>
 <div v-if="message" class="small mt-2" :class="failed?'text-danger':'text-success'" role="status">{{message}}</div></div>
+<div class="studio-section"><div class="section-heading"><h3>ข้อมูลโปรเจกต์</h3></div>
 <label class="form-label" for="name">ชื่อโปรเจกต์</label><input id="name" class="form-control mb-3" v-model="draft.name" required maxlength="150">
 <label class="form-label" for="url">URL ของระบบ</label><input id="url" class="form-control mb-3" v-model="draft.url" required placeholder="https://example.com">
 <label class="form-label" for="navigationMode">รูปแบบการเปิดเว็บไซต์</label>
 <select id="navigationMode" class="form-select mb-2" v-model="draft.navigationMode"><option value="direct">Direct Access — เปิดเว็บไซต์โดยตรง</option><option value="manual">Manual Navigation — พิมพ์ URL ใน Address Bar</option></select>
 <p v-if="draft.navigationMode==='manual'" class="small text-secondary">ต้องมี AutoHotkey v2 บน Windows ระหว่างพิมพ์ URL กรุณาอย่าสลับหน้าต่างหรือใช้แป้นพิมพ์</p>
-<div class="border rounded p-3 mb-3">
+<div class="inline-panel mb-3">
 <label class="form-label fw-semibold" for="authMode">Authentication Settings</label>
 <select id="authMode" class="form-select mb-2" v-model="draft.authMode"><option value="none">ไม่ต้องเข้าสู่ระบบ</option><option value="manual">Manual Login / MFA</option></select>
 <template v-if="draft.authMode==='manual'">
@@ -63,13 +62,14 @@
 <button type="button" class="btn btn-outline-primary" :disabled="browserBusy||!draft.url" @click="prepareLogin">Prepare Login Session</button>
 </template></div>
 <label class="form-label" for="description">รายละเอียด</label><textarea id="description" class="form-control mb-3" rows="4" v-model="draft.description"></textarea>
-<div class="border rounded p-3 mb-3">
+</div>
+<div class="studio-section">
 <div class="d-flex align-items-center justify-content-between gap-2"><strong>Element Library ({{draft.elements.length}})</strong><button type="button" class="btn btn-sm btn-outline-secondary" @click="libraryOpen=!libraryOpen">{{libraryOpen?'ย่อ':'เปิดคลัง'}}</button></div>
 <p class="small text-secondary mb-2">คลังองค์ประกอบสำหรับโปรเจกต์นี้ ใช้ซ้ำใน Scenario และเตรียม Context สำหรับ AI</p>
 <div v-show="libraryOpen">
 <div class="d-flex gap-2 mb-3"><input class="form-control" v-model="librarySearch" placeholder="ค้นหาชื่อ โมดูล หรือ Selector" aria-label="ค้นหาองค์ประกอบ"><button type="button" class="btn btn-outline-primary text-nowrap" :disabled="busy" @click="librarySearch='';addElement()">+ เพิ่ม</button></div>
 <div v-if="!draft.elements.length" class="small text-secondary mb-3">ยังไม่มีองค์ประกอบในคลัง กด + เพิ่ม หรือ + เก็บในคลัง จากขั้นตอนสาธิต</div>
-<div v-for="(e,i) in draft.elements" v-show="(e.name+' '+e.module+' '+e.selector+' '+e.description).toLowerCase().includes(librarySearch.toLowerCase())" :key="e.id" :id="'element-'+e.id" class="border rounded bg-light p-3 mb-2">
+<div v-for="(e,i) in draft.elements" v-show="(e.name+' '+e.module+' '+e.selector+' '+e.description).toLowerCase().includes(librarySearch.toLowerCase())" :key="e.id" :id="'element-'+e.id" class="library-item mb-2">
 <div class="d-flex justify-content-between align-items-center mb-2"><strong>{{e.name||'องค์ประกอบใหม่'}}</strong><button type="button" class="btn btn-sm btn-outline-danger" @click="draft.elements.splice(i,1)">ลบ</button></div>
 <label class="form-label small d-block">ชื่อองค์ประกอบ<input class="form-control" v-model="e.name" maxlength="150" required></label>
 <div class="row g-2"><div class="col-sm-6"><label class="form-label small d-block">Element Type<select class="form-select" v-model="e.type" @change="recommendElementActions(e)"><option v-for="t in elementTypes">{{t}}</option></select></label></div><div class="col-sm-6"><label class="form-label small d-block">Page / Module<input class="form-control" v-model="e.module" maxlength="150"></label></div></div>
@@ -83,7 +83,7 @@
 <div v-if="message" class="small mt-2" :class="failed?'text-danger':'text-success'" role="status">{{message}}</div>
 <p class="small text-secondary mt-2 mb-0">สำหรับโปรเจกต์ที่บันทึกแล้ว ปุ่มนี้บันทึกเฉพาะคลัง ส่วนการนำไปใช้จะคัดลอก Selector ลงขั้นตอน ไม่เปลี่ยนขั้นตอนเดิมอัตโนมัติ</p>
 </div></div>
-<div class="border rounded p-3 mb-3">
+<div class="studio-section">
 <div class="d-flex align-items-center justify-content-between gap-2"><strong>AI Scenario Generator</strong><button type="button" class="btn btn-sm btn-outline-primary" @click="generatorOpen=!generatorOpen">{{generatorOpen?'ย่อ':'เปิด AI Generator'}}</button></div>
 <p class="small text-secondary mb-2">สร้างขั้นตอนจากคำสั่งภาษาไทย โดยใช้ Element Library ของโปรเจกต์</p>
 <div v-show="generatorOpen">
@@ -98,10 +98,10 @@
 <div class="d-flex flex-wrap gap-2"><button type="button" class="btn btn-outline-primary" @click="applyGenerated(false)">ต่อท้าย Scenario</button><button type="button" class="btn btn-outline-danger" @click="applyGenerated(true)">แทนที่ Scenario</button></div>
 <p class="small text-secondary mt-2 mb-0">ตรวจสอบทุกขั้นตอนก่อนบันทึกและ Run Demo ระบบจะไม่รันโดยอัตโนมัติ</p>
 </div></div></div>
-<div class="border rounded p-3 mb-4">
+<div class="studio-section">
 <div class="d-flex align-items-center justify-content-between mb-2"><strong>ขั้นตอนสาธิต ({{draft.steps.length}})</strong><button type="button" class="btn btn-sm btn-outline-primary" @click="addStep">+ เพิ่มขั้นตอน</button></div>
 <p class="small text-secondary">ระบบเปิด URL ของโปรเจกต์ก่อนเริ่มขั้นตอน ใช้ CSS selector เช่น #name หรือ button[type=submit]</p>
-<div v-for="(s,i) in draft.steps" :key="i" class="border rounded bg-light p-3 mb-2">
+<div v-for="(s,i) in draft.steps" :key="i" class="scenario-step mb-2">
 <div class="d-flex align-items-center justify-content-between mb-2"><strong>ขั้นตอน {{i+1}}</strong><div class="btn-group btn-group-sm"><button type="button" class="btn btn-outline-secondary" :disabled="i===0" @click="moveStep(i,-1)" aria-label="เลื่อนขึ้น">↑</button><button type="button" class="btn btn-outline-secondary" :disabled="i===draft.steps.length-1" @click="moveStep(i,1)" aria-label="เลื่อนลง">↓</button><button type="button" class="btn btn-outline-danger" @click="draft.steps.splice(i,1)">ลบ</button></div></div>
 <label class="form-label small">Action<select class="form-select" v-model="s.action"><option v-for="(label,key) in actions" :value="key">{{label}}</option></select></label>
 <div v-if="['click','type','scroll','select','waitElement'].includes(s.action)" class="mb-2"><label class="form-label small d-block">เลือกจาก Element Library<select class="form-select" :value="''" @change="useElement(s,$event.target.value);$event.target.value=''"><option value="">เลือกองค์ประกอบ...</option><option v-for="e in draft.elements.filter(e=>e.actions.includes(s.action))" :value="e.id">{{e.name}}</option></select></label><label class="form-label small d-block">Selector<input class="form-control" v-model="s.selector" required placeholder="#name" @change="s.fallbacks=[]"></label><div class="d-flex gap-2 flex-wrap"><button type="button" class="btn btn-sm btn-outline-primary" :disabled="browserBusy||!draft.url" @click="pick(s)">Pick Element</button><button type="button" class="btn btn-sm btn-outline-secondary" :disabled="!s.selector" @click="saveElementFromStep(s)">+ เก็บในคลัง</button></div><label class="form-label small d-block mt-2">Fallback Selectors (ไม่เกิน 5 บรรทัด)<textarea class="form-control" rows="2" :value="(s.fallbacks||[]).join('\n')" @change="setFallbacks(s,$event.target.value)"></textarea></label><div class="small text-secondary mt-1">Alt+P สลับ Picker / Navigation Mode ใน Chrome</div>
@@ -114,20 +114,20 @@
 <label v-if="['waitUrl','waitElement'].includes(s.action)" class="form-label small d-block">เวลารอสูงสุด (มิลลิวินาที)<input type="number" class="form-control" min="100" max="300000" v-model.number="s.ms" required></label>
 <p v-if="s.action==='manualPause'" class="small text-secondary">หยุดจนกว่าจะกด Resume ใน Studio</p>
 </div></div>
-<div class="border rounded p-3 mb-3">
+<div class="studio-section validation-section">
 <div class="d-flex justify-content-between align-items-center gap-2"><strong>Scenario Validation</strong><button type="button" class="btn btn-sm btn-outline-primary" :disabled="validationBusy||busy||pendingPick" @click="validateDraft">{{validationBusy?'กำลังตรวจสอบ...':'Validate Scenario'}}</button></div>
 <p class="small text-secondary mt-2 mb-0">ตรวจสอบฉบับร่างโดยไม่เปิดเว็บไซต์จริง · Run Demo จะตรวจสอบอีกครั้งก่อนเริ่ม</p>
 <div v-if="validationError" class="alert alert-danger mt-2 mb-0">{{validationError}}</div>
 <div v-if="validationReport" class="mt-3">
 <div v-if="validationSnapshot!==JSON.stringify(draft)" class="alert alert-warning py-2">ข้อมูลเปลี่ยนแล้ว ผลตรวจสอบนี้เป็นผลเดิม กรุณาตรวจสอบใหม่</div>
-<div class="row g-2 text-center mb-3"><div class="col"><div class="border rounded p-2"><small>ผ่าน (รายการ)</small><div class="h4 text-success mb-0">{{validationReport.counts.pass}}</div></div></div><div class="col"><div class="border rounded p-2"><small>คำเตือน</small><div class="h4 text-warning mb-0">{{validationReport.counts.warning}}</div></div></div><div class="col"><div class="border rounded p-2"><small>ข้อผิดพลาด</small><div class="h4 text-danger mb-0">{{validationReport.counts.error}}</div></div></div></div>
+<div class="validation-metrics mb-3"><div><small>ผ่าน</small><strong class="text-success">{{validationReport.counts.pass}}</strong></div><div><small>คำเตือน</small><strong class="text-warning">{{validationReport.counts.warning}}</strong></div><div><small>ข้อผิดพลาด</small><strong class="text-danger">{{validationReport.counts.error}}</strong></div></div>
 <div class="alert py-2" :class="validationReport.ok?'alert-success':'alert-danger'">{{validationReport.ok?'ผ่านการตรวจสอบโครงสร้าง':'พบข้อผิดพลาด กรุณาแก้ไขก่อนรัน'}}</div>
 <div class="small mb-2">เวลาสาธิตโดยประมาณ {{(validationReport.estimate.baseMs/1000).toFixed(1)}} วินาที · เวลารอเงื่อนไขเพิ่มเติมสูงสุด {{validationReport.estimate.conditionalWaitMs/1000}} วินาที · Manual Pause {{validationReport.estimate.manualPauses}} จุด (ไม่รวมเวลาโหลดเว็บไซต์และเวลารอผู้ใช้)</div>
 <div v-for="i in validationReport.issues" class="small border-bottom py-2 text-break" :class="i.level==='error'?'text-danger':'text-warning-emphasis'"><strong>{{i.scope}}</strong> — {{i.message}}</div>
 <details class="mt-2"><summary class="small">ผลตรวจสอบรายขั้นตอน</summary><div v-for="r in validationReport.rows" class="small d-flex justify-content-between border-bottom py-1"><span>{{r.scope}}</span><span :class="r.status==='pass'?'text-success':r.status==='error'?'text-danger':'text-warning-emphasis'">{{r.status.toUpperCase()}}</span></div></details>
 </div></div>
 <div v-if="run.recording" class="alert alert-secondary small text-break"><strong>OBS: {{run.recording}}</strong><div v-if="run.scene">Scene: {{run.scene}}</div><div v-if="run.outputPath">ไฟล์: {{run.outputPath}}</div><div v-if="run.recordingError" class="text-danger">{{run.recordingError}}</div></div>
-<div class="d-flex flex-wrap gap-2"><button class="btn btn-primary" :disabled="busy">บันทึกโปรเจกต์</button><button type="button" class="btn btn-success" :disabled="!draft.id||busy||browserBusy||validationBusy||pendingPick" @click="startRun(false)">▶ Run Demo</button><button type="button" class="btn btn-danger" :disabled="!draft.id||busy||browserBusy||validationBusy||pendingPick" @click="startRun(true)">● Run &amp; Record</button><button type="button" class="btn btn-outline-secondary" @click="create">ล้างแบบฟอร์ม</button></div>
+<div class="action-dock"><div class="action-dock-note"><strong>{{draft.steps.length}} ขั้นตอน</strong><span v-if="validationReport"> · {{validationReport.ok?'Validation ผ่าน':'ต้องตรวจสอบ Validation'}}</span></div><div class="action-dock-buttons"><button type="button" class="btn btn-outline-secondary" @click="create">ล้างแบบฟอร์ม</button><button class="btn btn-primary" :disabled="busy">บันทึกโปรเจกต์</button><button type="button" class="btn btn-success" :disabled="!draft.id||busy||browserBusy||validationBusy||pendingPick" @click="startRun(false)">▶ Run Demo</button><button type="button" class="btn btn-danger" :disabled="!draft.id||busy||browserBusy||validationBusy||pendingPick" @click="startRun(true)">● Run &amp; Record</button></div></div>
 </form></section></div>
-</main><footer class="container text-secondary small py-4">Video Automation Studio · Phase 6 · ข้อมูลเก็บบนเครื่องของคุณ</footer></div>
+</main><footer class="container text-secondary small py-4">Video Automation Studio · Release candidate · ข้อมูลเก็บบนเครื่องของคุณ</footer></div>
 <script src="/vendor/vue/vue.global.prod.js"></script><script src="/app.js"></script></body></html>
