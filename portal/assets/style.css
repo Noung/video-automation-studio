@@ -86,10 +86,49 @@ figcaption a { display: inline-block; margin-left: 8px; }
 .setup-notes h3 { margin-bottom: 18px; }
 code { font-family: Consolas, "Courier New", monospace; overflow-wrap: anywhere; font-size: .9em; }
 pre { padding: 14px 18px; background: #17243B; color: white; border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; margin: 12px 0 16px; }
-.download { background: white; border: 1px solid var(--line); border-left: 4px solid var(--blue); border-radius: 8px; padding: 32px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 32px; }
+.download {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: #091630;
+  background-image:
+    radial-gradient(ellipse at 95% 5%, rgba(88, 91, 208, .38), transparent 52%),
+    radial-gradient(ellipse at 68% 115%, rgba(0, 70, 255, .34), transparent 58%),
+    linear-gradient(115deg, #091630 8%, #13265B 58%, #302451 100%);
+  color: #FFFFFF;
+  border: 1px solid #314578;
+  border-radius: 12px;
+  padding: 32px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 32px;
+}
+.download::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 55% 16%, #C5D9FF 0 1px, transparent 1.8px),
+    radial-gradient(circle at 72% 12%, #FFFFFF 0 1px, transparent 1.8px),
+    radial-gradient(circle at 94% 21%, #C5D9FF 0 1px, transparent 1.8px),
+    radial-gradient(circle at 84% 42%, #C5D9FF 0 .8px, transparent 1.5px),
+    radial-gradient(circle at 61% 85%, #FFFFFF 0 1px, transparent 1.8px),
+    radial-gradient(circle at 96% 76%, #C5D9FF 0 1px, transparent 1.8px);
+  opacity: .5;
+}
+.download .eyebrow { color: #B9D4FF; letter-spacing: .035em; }
+.download .small { color: #D5DFF5; }
 .download h2 { margin-bottom: 8px; }
 .download p:last-child { margin-bottom: 0; }
 .download-actions { display: grid; gap: 10px; }
+.download .primary { background: #FFFFFF; color: var(--deep); }
+.download .primary:hover { background: #E3EBFF; }
+.download .secondary { background: rgba(255, 255, 255, .08); border-color: #A7B9E9; color: #FFFFFF; }
+.download .secondary:hover { background: rgba(255, 255, 255, .16); border-color: #FFFFFF; }
+.download a:focus-visible { outline-color: #FFFFFF; }
 .caution { margin-top: 20px; margin-bottom: 0; }
 .footer { border-top: 1px solid var(--line); background: white; padding-block: 24px; font-size: 14px; color: var(--muted); }
 @media (max-width: 1000px) {

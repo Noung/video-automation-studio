@@ -41,6 +41,19 @@ async function main() {
       assert.equal(await page.locator('nav a svg').count(), 4);
       assert.doesNotMatch(await page.locator('body').innerText(), /PSU Edition/);
       assert.equal(await page.locator('.header').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(0, 27, 183)');
+      const releaseStyle = await page.locator('.download').evaluate(el => ({
+        background: getComputedStyle(el).backgroundImage,
+        color: getComputedStyle(el).color,
+        note: getComputedStyle(el.querySelector('.small')).color,
+        primary: getComputedStyle(el.querySelector('.primary')).backgroundColor,
+        secondary: getComputedStyle(el.querySelector('.secondary')).color
+      }));
+      assert.match(releaseStyle.background, /radial-gradient.*linear-gradient/);
+      assert.equal(releaseStyle.color, 'rgb(255, 255, 255)');
+      assert.equal(releaseStyle.note, 'rgb(213, 223, 245)');
+      assert.equal(releaseStyle.primary, 'rgb(255, 255, 255)');
+      assert.equal(releaseStyle.secondary, 'rgb(255, 255, 255)');
+      assert.equal(await page.locator('.download').evaluate(el => el.scrollWidth <= el.clientWidth + 1), true);
       assert.equal(await page.locator('a[href="https://github.com/Noung/video-automation-studio/releases/tag/v1.0.0"]').count(), 2);
       assert.equal(await page.evaluate(() => [...document.querySelectorAll('a[href^="#"]')].every(a => document.getElementById(a.hash.slice(1)))), true);
       await page.getByRole('navigation').getByRole('link', {name:'ติดตั้ง'}).click();

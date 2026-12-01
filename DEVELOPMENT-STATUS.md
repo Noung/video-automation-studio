@@ -44,3 +44,5 @@ Release regression: PASS ทั้ง 13 ชุด (รันคำสั่ง�
 Portal brand polish: เพิ่มโลโก้ OAR เดียวกับแอป, Hero photo overlay แบบ CSS, SVG icons ในเมนูทั้ง 4 รายการ และตัดคำ PSU Edition จากหน้า Portal และแผนภาพร่วม. ภาพเฉพาะเครื่องอยู่ใน portal/assets/brand-local/ ซึ่งไม่ติด Git. คงชื่อและ tag ของ Release เดิม
 
 ผลทดสอบ brand polish: PASS ทั้ง 3 viewport, โหลดโลโก้ OAR จริงจากเครื่อง, ใช้ภาพจำลองทดสอบ Hero เนื่องจากไฟล์ภาพแนบยังต้องคัดลอกเข้าเครื่อง Windows, ทดสอบ fallback เมื่อไม่มีภาพทั้งสอง. ยังไม่ได้ตรวจภาพนักศึกษาจริงใน Portal หรืออัปโหลดการปรับปรุงขึ้น Server
+
+Portal release CTA: ปรับเฉพาะกล่อง Stable release เป็น cosmic gradient สีน้ำเงินเข้ม–คราม–ม่วง พร้อมจุดแสงเล็ก ๆ ด้วย CSS, ข้อความสีขาว และปุ่มหลักพื้นขาว. ไม่เพิ่มไฟล์ภาพหรือ dependency และไม่เปลี่ยน runtime หรือ Release v1.0.0
