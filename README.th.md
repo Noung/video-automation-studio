@@ -4,6 +4,12 @@
 
 เครื่องมือผลิตวิดีโอสาธิตเว็บแอปพลิเคชันสำหรับสำนักวิทยบริการ มหาวิทยาลัยสงขลานครินทร์ วิทยาเขตปัตตานี แยกการควบคุมหน้าจอออกจากการบรรยายเสียง ลดข้อผิดพลาดและทำซ้ำจาก Scenario เดิมได้
 
+## สถาปัตยกรรมระบบ
+
+![สถาปัตยกรรม Local-first: Portal เชื่อมไปยัง GitHub Release เพื่อดาวน์โหลดและติดตั้ง Studio บน Windows; Chrome, AutoHotkey และ OBS ทำงานในเครื่อง ส่วน AI Provider เชื่อมผ่าน HTTPS เมื่อเลือกใช้](portal/assets/architecture.svg)
+
+Web Portal เป็นหน้าให้ข้อมูลและดาวน์โหลด ไม่ได้ควบคุมเครื่องผู้ใช้จาก Server. ไฟล์หน้า Portal อยู่ใน [portal/](portal/) พร้อมเผยแพร่ตาม [คู่มือ Deployment](DEPLOYMENT.th.md) ที่ URL เป้าหมาย https://secret.oas.psu.ac.th/vidauto-studio/ (ยังไม่ได้อัปโหลด)
+
 ## ความสามารถ
 
 - จัดการโปรเจกต์, Scenario Editor, นำเข้า/ส่งออก JSON

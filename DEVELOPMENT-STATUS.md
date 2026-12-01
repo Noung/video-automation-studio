@@ -34,3 +34,9 @@ Release regression: PASS ทั้ง 13 ชุด (รันคำสั่ง�
 - Impeccable มีข้อยกเว้นพื้นหลังสีครีมตาม PSU Summer Color และข้อจำกัดการสแกน Bootstrap ที่ serve ผ่าน Express
 
 พิจารณา installer, credential encryption, profile แยกโปรเจกต์, timing และ selector support ตามความต้องการจริง. หากเผยแพร่ผ่าน Web Server ให้เริ่มจาก static distribution portal ตาม DEPLOYMENT.th.md; remote control/multi-user ต้องออกแบบความปลอดภัยและสถาปัตยกรรมใหม่
+
+## งานเผยแพร่หลัง Release v1.0.0
+
+จัดทำ Static Project Portal ใน portal/ พร้อมแผนภาพ SVG ที่ใช้ร่วมกับ README.md และ README.th.md. ใช้ PSU Summer Color, รองรับมือถือ, มีคู่มือติดตั้งและลิงก์ไปยัง private GitHub Release. ไม่เปลี่ยน runtime หรือ tag v1.0.0; ยังไม่ได้อัปโหลด Web Server จริง. ทดสอบด้วย node scripts/test-portal.js
+
+ผลทดสอบ Portal: PASS ที่ 1440, 390 และ 320px บน Chrome headless ผ่าน subdirectory จำลอง /vidauto-studio/; ตรวจการโหลด CSS/SVG, navigation anchors, ลิงก์ Release, การไม่มี request ภายนอกเมื่อเปิดหน้า และ preview จากไฟล์โดยตรง. ยังไม่ได้ทดสอบดาวน์โหลดด้วยบัญชีผู้ใช้รายอื่นหรือ Web Server จริง

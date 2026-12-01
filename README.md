@@ -6,6 +6,12 @@
 
 Local Windows tool for repeatable web application training demos using Node.js, Playwright and Chrome.
 
+## System architecture
+
+![Local-first architecture: static OAR portal links to the private GitHub release; Studio runs on Windows with Chrome, AutoHotkey, OBS and optional HTTPS AI provider.](portal/assets/architecture.svg)
+
+The [project portal source](portal/) is a standalone static site for information and downloads, not a remote-control interface. Studio runs locally on Windows. See [deployment guidance](DEPLOYMENT.th.md) for publishing the portal at the planned URL https://secret.oas.psu.ac.th/vidauto-studio/.
+
 ## Getting started
 
 Run `npm ci`, then `npm run setup:browser` and choose Light in Chrome Appearance.

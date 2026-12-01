@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Video Automation Studio — เครื่องมือผลิตวิดีโอสาธิตเว็บแอปบน Windows จาก Scenario พร้อม AI และ OBS">
+  <meta name="theme-color" content="#001BB7">
+  <title>Video Automation Studio · สำนักวิทยบริการ ม.อ. ปัตตานี</title>
+  <link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+<header class="header">
+  <div class="wrap header-inner">
+    <a class="identity" href="./" aria-label="Video Automation Studio หน้าหลัก">
+      <span class="oar">สำนักวิทยบริการ<br>มหาวิทยาลัยสงขลานครินทร์</span>
+      <span class="product">Video Automation Studio</span>
+    </a>
+    <nav aria-label="เมนูหลัก">
+      <a href="#features">ความสามารถ</a>
+      <a href="#architecture">สถาปัตยกรรม</a>
+      <a href="#install">ติดตั้ง</a>
+      <a href="#download">ดาวน์โหลด</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <div>
+      <p class="eyebrow"><span class="version">v1.0.0</span> PSU Edition · Windows</p>
+      <h1 id="hero-title">สร้างวิดีโอสาธิต<br>ให้ทำซ้ำได้อย่างแม่นยำ</h1>
+      <p class="lead">Video Automation Studio เปลี่ยนขั้นตอนการใช้งานเว็บแอปให้เป็น Scenario ที่ตรวจสอบและรันซ้ำได้ ควบคุม Chrome พิมพ์ภาษาไทย และบันทึกด้วย OBS Studio ก่อนนำวิดีโอไปบรรยายเสียงภายหลัง</p>
+      <div class="actions">
+        <a class="button primary" href="https://github.com/Noung/video-automation-studio/releases/tag/v1.0.0">ดาวน์โหลด Release v1.0.0 <span aria-hidden="true">↗</span></a>
+        <a class="button secondary" href="#install">คู่มือเริ่มต้นใช้งาน</a>
+      </div>
+      <p class="small">Source code ZIP · ต้องมีสิทธิ์เข้าถึง private GitHub repository</p>
+    </div>
+    <aside class="hero-workflow" aria-label="ภาพรวมกระบวนการผลิต">
+      <div class="workflow-top"><span>Production workflow</span><span class="local-dot">Local-first</span></div>
+      <ol>
+        <li><span class="step-no">01</span><div><strong>Plan</strong><span>เตรียมองค์ประกอบและสร้าง Scenario</span></div></li>
+        <li><span class="step-no">02</span><div><strong>Validate &amp; rehearse</strong><span>ตรวจสอบและซ้อมใน Chrome</span></div></li>
+        <li><span class="step-no">03</span><div><strong>Run &amp; record</strong><span>เริ่มและหยุดบันทึกด้วย OBS</span></div></li>
+        <li><span class="step-no">04</span><div><strong>Narrate &amp; edit</strong><span>นำไฟล์ไปบรรยายเสียงและตัดต่อ</span></div></li>
+      </ol>
+      <div class="workflow-bottom">หนึ่ง Scenario · ทำซ้ำได้หลายครั้ง</div>
+    </aside>
+  </section>
+  <section class="section white" id="features">
+    <div class="wrap">
+      <p class="eyebrow">Capabilities</p>
+      <h2>ครบกระบวนการตั้งแต่เตรียมงานถึงบันทึก</h2>
+      <div class="features">
+        <article><span class="feature-no">01 /</span><h3>Scenario &amp; Project</h3><p>จัดการโปรเจกต์ เรียงขั้นตอน คลิก พิมพ์ เลื่อนหน้าจอ รอเงื่อนไข และนำเข้า/ส่งออก JSON</p></article>
+        <article><span class="feature-no">02 /</span><h3>Visual Element Picker</h3><p>เลือกองค์ประกอบจากหน้าเว็บ เก็บใน Element Library พร้อม Fallback Selectors</p></article>
+        <article><span class="feature-no">03 /</span><h3>AI Scenario Generator</h3><p>สร้างขั้นตอนจากคำสั่งภาษาไทยผ่าน dotBLUE AI หรือ OpenAI-compatible API ตรวจ Preview ก่อนนำไปใช้</p></article>
+        <article><span class="feature-no">04 /</span><h3>Browser Automation</h3><p>เคลื่อนเมาส์อย่างนุ่มนวล พิมพ์ภาษาไทย รองรับ Login Session และ Manual Navigation ด้วย AutoHotkey v2</p></article>
+        <article><span class="feature-no">05 /</span><h3>Scenario Validation</h3><p>ตรวจโครงสร้างและ CSS Selector แจ้งคำเตือน และซ้อมด้วย Run Demo ก่อนบันทึก</p></article>
+        <article><span class="feature-no">06 /</span><h3>OBS Integration</h3><p>สั่งเริ่มและหยุดบันทึกผ่าน OBS WebSocket v5 พร้อมกำหนด Lead-in และ Tail</p></article>
+      </div>
+    </div>
+  </section>
+  <section class="section wrap" id="architecture">
+    <p class="eyebrow">System architecture</p>
+    <h2>เว็บสำหรับเผยแพร่ · Studio ทำงานบนเครื่องของคุณ</h2>
+    <p class="intro">หน้า Portal นี้มีไว้ให้ข้อมูลและดาวน์โหลดเท่านั้น ไม่ได้ส่งคำสั่งควบคุม Chrome หรือ OBS ผ่าน Web Server. หลังติดตั้ง Studio จะทำงานบน Windows ของผู้ใช้เองที่ <code>http://127.0.0.1:3210</code></p>
+    <figure>
+      <div class="diagram-scroll" tabindex="0" role="region" aria-label="แผนภาพสถาปัตยกรรม เลื่อนแนวนอนได้บนจอเล็ก">
+        <img class="diagram" src="./assets/architecture.svg" width="900" height="680" alt="Portal และ GitHub Release ให้ดาวน์โหลดติดตั้งบน Windows; Studio ที่ localhost เชื่อม Playwright และ Chrome, AutoHotkey และ OBS บนเครื่องเดียวกัน; AI Provider เป็น HTTPS ภายนอกแบบทางเลือก; โปรเจกต์ เซสชัน และไฟล์วิดีโออยู่บนเครื่อง">
+      </div>
+      <figcaption>Local-first architecture · เส้นเชื่อมจาก Portal คือการดาวน์โหลดและติดตั้ง ไม่ใช่ Remote Control <a href="./assets/architecture.svg">เปิดแผนภาพขนาดเต็ม</a></figcaption>
+    </figure>
+    <div class="architecture-notes">
+      <div><h3>Web Server</h3><p>เผยแพร่คู่มือและลิงก์ Release ด้วย Static HTML/CSS ไม่ต้องติดตั้ง Node.js บน Web Server สำหรับหน้า Portal</p></div>
+      <div><h3>Windows Workstation</h3><p>Node.js, Express, Vue, Playwright, Chrome และ OBS ทำงานบนเครื่องเดียวกัน เก็บโปรเจกต์และ Session ไว้ในเครื่อง</p></div>
+      <div><h3>AI Provider (ทางเลือก)</h3><p>ส่งคำสั่ง URL และ metadata ที่จำเป็นผ่าน HTTPS เมื่อใช้ AI Generator ไม่ส่ง Cookie หรือ CSS Selector ในคำขอนั้น</p></div>
+    </div>
+  </section>
+  <section class="section white" id="install">
+    <div class="wrap">
+      <p class="eyebrow">Getting started</p>
+      <h2>ติดตั้งและเริ่มผลิตวิดีโอ</h2>
+      <div class="install-grid">
+        <div>
+          <h3>1. เตรียมเครื่อง</h3>
+          <p>Windows 11, Node.js 22 (รุ่นที่ใช้ทดสอบ) และ Google Chrome; เพิ่ม OBS Studio ที่รองรับ WebSocket v5 สำหรับบันทึกอัตโนมัติ และ AutoHotkey v2 สำหรับ Manual Navigation</p>
+          <h3>2. ดาวน์โหลดและติดตั้ง</h3>
+          <p>เปิด GitHub Release ดาวน์โหลด Source code ZIP แล้วแตกไฟล์ เปิด Terminal ในโฟลเดอร์ที่มี <code>package.json</code></p>
+          <pre><code>npm ci
+npm run setup:browser</code></pre>
+          <p>เลือก Light ใน Chrome Appearance กลับมาที่ Terminal แล้วกด Enter เพื่อปิด Chrome และบันทึกการตั้งค่า</p>
+          <h3>3. เปิด Studio</h3>
+          <pre><code>npm start</code></pre>
+          <p>เปิด <code>http://127.0.0.1:3210</code> ใน Chrome บนเครื่องที่ติดตั้ง โดยเปิด Terminal ค้างไว้ระหว่างใช้งาน</p>
+        </div>
+        <aside class="setup-notes">
+          <h3>ตั้งค่าเพิ่มเติม</h3>
+          <h4>AI Provider</h4>
+          <p>ตั้ง Base URL และ Model ID ของผู้ให้บริการ กรอก API Key ของตนเอง แล้ว Test Connection / Save Settings</p>
+          <h4>OBS Studio</h4>
+          <p>เปิด Tools → WebSocket Server Settings พร้อม Authentication ตั้ง Port (ปกติ 4455) และ Password ใน Studio จากนั้นทดสอบและบันทึก</p>
+          <h4>PSU Brand</h4>
+          <p>หากมีทรัพยากรที่ได้รับอนุญาต วางใน <code>psu-brand/</code> แล้วรัน <code>npm run setup:brand</code></p>
+          <h4>Manual Navigation</h4>
+          <pre><code>winget install --id AutoHotkey.AutoHotkey --exact</code></pre>
+          <a href="https://github.com/Noung/video-automation-studio/blob/main/README.th.md">อ่านคู่มือภาษาไทยฉบับเต็ม ↗</a>
+        </aside>
+      </div>
+    </div>
+  </section>
+  <section class="section wrap" id="download">
+    <div class="download">
+      <div>
+        <p class="eyebrow">Stable release</p>
+        <h2>Video Automation Studio v1.0.0</h2>
+        <p>PSU Edition · Source code สำหรับติดตั้งบน Windows</p>
+        <p class="small">Release อยู่ใน private repository ต้องเข้าสู่ระบบ GitHub และมีสิทธิ์เข้าถึง ไม่ใช่ไฟล์ Installer และไม่รวมข้อมูลผู้ใช้หรือทรัพยากรโลโก้/ฟอนต์ PSU</p>
+      </div>
+      <div class="download-actions">
+        <a class="button primary" href="https://github.com/Noung/video-automation-studio/releases/tag/v1.0.0">เปิด GitHub Release ↗</a>
+        <a class="button secondary" href="https://github.com/Noung/video-automation-studio/blob/main/CHANGELOG.md">Release Notes ↗</a>
+      </div>
+    </div>
+    <p class="small caution"><strong>ข้อควรระวัง:</strong> รุ่นนี้เป็น Local-first แบบผู้ใช้เดียว ไม่เปิด API ควบคุมเครื่องสู่ภายนอก ตรวจสอบ Scenario ก่อนรันกับเว็บไซต์จริง และปกป้อง API Key, OBS Password และ Chrome Session บนเครื่อง</p>
+  </section>
+</main>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div>สำนักวิทยบริการ มหาวิทยาลัยสงขลานครินทร์ วิทยาเขตปัตตานี<br>© 2569 สงวนลิขสิทธิ์ทุกประการ</div>
+    <a href="https://github.com/Noung/video-automation-studio">GitHub Repository ↗</a>
+  </div>
+</footer>
+</body>
+</html>
