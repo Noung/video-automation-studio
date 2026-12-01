@@ -1,6 +1,6 @@
 # Video Automation Studio — PSU-aligned UI Design System
 
-Status: proposed standard for the next UI revision; not yet implemented.
+Status: owner-approved PSU/OAR brand baseline, implemented in the release candidate.
 Scope: visual identity, interaction and frontend components, not backend architecture.
 
 ## 1. Source of truth
@@ -11,7 +11,7 @@ Local reference collection: `psu-brand/`, supplied by the project owner.
 - psu_color.png is a broader color reference. Pixel sampling confirms additional swatches, including #009CDE, #59CBE8 and #0085AD. Sampling alone does not establish official color names or usage hierarchy; use the explicitly named PSU presentation theme as the baseline for this application.
 - Webfont archives contain PSU Stidti and DB Chuanpim PSU in WOFF2 and other formats. Desktop archives are also supplied.
 - Logo assets include PSU Thai/English horizontal (H), S and vertical (V) variants, Pattani and OAR variants, and official emblem variants.
-- DESIGN.md records the existing Impeccable-based application design. Retain its functional principles; this document defines proposed brand overrides.
+- DESIGN.md records the Impeccable-based application design. Retain its functional principles; this document defines the brand overrides.
 
 No formal logo clear-space, minimum-size or redistribution license was identified in the inspected source files. The rules below are application design decisions, not claims of official university policy.
 
@@ -68,7 +68,7 @@ Neutral, derived and semantic colors are application tokens, not official PSU sw
 
 ## 4. Typography
 
-Both supplied presentation themes specify PSU Stidti for major and minor Latin/complex-script fonts. Adopt PSU Stidti as the proposed UI family, subject to permission to bundle it. Use regular 400 and bold 700 from the supplied WOFF2 archive (psu-stidti-regular.woff2, psu-stidti-bold.woff2); use italic only where needed. DB Chuanpim PSU is an available alternative, not required for this workspace.
+Both supplied presentation themes specify PSU Stidti for major and minor Latin/complex-script fonts. PSU Stidti is the owner-approved UI family. Use regular 400 and bold 700 from the supplied WOFF2 archive (psu-stidti-regular.woff2, psu-stidti-bold.woff2); use italic only where needed. DB Chuanpim PSU is an available alternative, not required for this workspace.
 
 Fallback: "PSU Stidti", "Leelawadee UI", "Noto Sans Thai", Tahoma, sans-serif.
 Prefer local hosting, font-display: swap, no external font requests. Do not publish font archives or extracted font files until distribution permission is confirmed.
@@ -88,7 +88,9 @@ Check Thai glyph rendering, tone marks, mixed Thai/English, and clipping with th
 
 Available assets: PSU_TH-H.png, PSU_EN-H.png, PSU_TH-S.png, PSU_EN-S.png, PSU_TH-V.png, PSU_EN-V.png; PSU_PATTANI-TH.png and PSU_PATTANI-EN.png; Logo-PSU-OAR-th.png and other OAR variants, including white variants; official emblem PNGs.
 
-Proposed: use one approved PSU/OAR lockup only if the owner confirms the application's institutional attribution. Prefer a horizontal asset on a suitable contrasting surface; preserve aspect ratio and original colors. Do not recolor, stretch, crop or recreate the official emblem. Keep the product name separate. On narrow screens, allow the identity to wrap rather than shrink to illegibility. Exact lockup and placement remain pending owner approval; no official endorsement is implied.
+Owner-approved identity: OAR logo alongside Video Automation Studio, using PSU colors and fonts. Implementation uses the supplied white Thai OAR logo (Logo-oar-th-white.png) on the PSU blue header, at 190px width on desktop and 170px on narrow screens, preserving its 3:1 aspect ratio. The product name is separate; the logo stacks above it on narrow screens. Do not recolor, stretch, crop or recreate the official emblem. No official endorsement beyond the owner's approved attribution is implied.
+
+Local assets are prepared with `npm run setup:brand` from the supplied psu-brand folder into public/brand-local. Both directories are Git-ignored; no font or logo binary is redistributed by the repository. Without the assets, the UI falls back to system fonts and an OAR text label.
 
 ## 6. Layout and component standards
 
@@ -119,10 +121,10 @@ Keep Vue 3 Options API and Bootstrap 5; map CSS variables in public/style.css. P
 
 ## 8. Implementation sequence
 
-1. Owner approves palette, font and institutional lockup.
-2. Confirm asset usage and redistribution permissions; select only necessary approved assets.
-3. Map semantic tokens and typography into existing CSS; adjust header identity if approved.
-4. Inspect actual desktop/mobile rendering, contrast, Thai text and all interaction states.
-5. Update DESIGN.md to reflect implemented values, run tests, commit/push, then consider release.
+1. Owner approved PSU palette, PSU Stidti and OAR lockup.
+2. Prepare only necessary local assets; redistribution permission remains unverified.
+3. Semantic tokens, typography and header identity implemented in public/style.css and public/index.html.
+4. Test desktop/mobile layout, local asset loading and fallback; owner reviews visual result.
+5. Complete release regression and confirm distribution permissions before any asset-inclusive release.
 
-Until implementation, DESIGN.md describes the current UI; SYSTEM-DESIGN.md describes the proposed PSU-aligned target.
+DESIGN.md describes the current UI and SYSTEM-DESIGN.md provides the PSU-aligned design rationale and target standards.

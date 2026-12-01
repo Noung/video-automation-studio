@@ -9,6 +9,10 @@ Run `npm run demo:local` to view the sample, or `npm run test:local` for the aut
 
 ## Current capabilities
 
+### PSU/OAR brand assets (local setup)
+
+The release candidate uses PSU blue and the OAR identity. With the authorized PSU reference collection in `psu-brand/`, run `npm run setup:brand` on Windows to prepare the white OAR logo and PSU Stidti regular/bold webfonts locally. Both the reference collection and generated `public/brand-local/` are Git-ignored. The app remains usable with an OAR text label and system fonts when assets are absent. Do not redistribute the original assets without confirming permission. See SYSTEM-DESIGN.md.
+
 ### OBS Integration (Phase 6)
 
 Open OBS Studio and enable Tools > WebSocket Server Settings > Enable WebSocket server. Use authentication and enter the port (default 4455) and password in OBS Settings in Studio, test and save. Only localhost is supported. Select the desired scene and capture source in OBS and verify its preview, recording directory, format and audio mixer before recording. Run Demo remains unrecorded; Run & Record starts OBS after the dedicated blank Chrome tab is ready, waits the configurable lead-in, runs the scenario, waits the configurable tail, and stops recording before leaving the final Chrome window open. Stop/Close or scenario failures also attempt to stop a recording started by Studio. Existing OBS recordings are refused. Do not manually restart recordings during Studio runs. If a connection or command fails, verify OBS recording status manually. The output path returned by OBS appears in Studio. OBS owns the actual recording settings and files; Studio does not launch OBS, select scenes, configure sources, mute audio or change OBS output paths. The local password file `local-settings/obs.json` is Git-ignored but not encrypted. Test with `npm run test:obs` (mock, no recording).

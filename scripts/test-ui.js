@@ -17,6 +17,17 @@ async function main(){
     const desktop=await browser.newPage({viewport:{width:1440,height:1000}});
     await desktop.goto(base);
     await desktop.getByRole('button',{name:/UI Test/}).click();
+    const hasBrand=await fs.access(path.join(__dirname,'../public/brand-local/oar-white.png')).then(()=>true,()=>false);
+    if(hasBrand){
+      const brand=await desktop.evaluate(async()=>{
+        const fonts=await Promise.all([document.fonts.load('400 16px "PSU Stidti"','ภาษาไทย'),document.fonts.load('700 16px "PSU Stidti"','ภาษาไทย')]);
+        const logo=document.querySelector('.brand-logo');
+        await logo.decode();
+        return {fonts:fonts.every(list=>list.length>0&&list.every(f=>f.status==='loaded')),logo:logo.naturalWidth>0&&!logo.hidden,header:getComputedStyle(document.querySelector('.app-header')).backgroundColor,family:getComputedStyle(document.body).fontFamily};
+      });
+      assert.equal(brand.fonts,true);assert.equal(brand.logo,true);assert.equal(brand.header,'rgb(29, 59, 109)');assert.match(brand.family,/PSU Stidti/);
+      console.log('PASS: local OAR logo and PSU Stidti regular/bold webfonts loaded');
+    }
     const desktopMetrics=await desktop.evaluate(()=>{
       const side=document.querySelector('.project-sidebar').getBoundingClientRect();
       const work=document.querySelector('.workspace-panel').getBoundingClientRect();
@@ -31,6 +42,13 @@ async function main(){
       return {noOverflow:document.documentElement.scrollWidth<=innerWidth+1,sideTop:side.top,sideBottom:side.bottom,workTop:work.top,buttons:[...document.querySelectorAll('.action-dock-buttons .btn')].every(b=>b.getBoundingClientRect().height>=40)};
     });
     assert.equal(mobileMetrics.noOverflow,true);assert.ok(mobileMetrics.sideBottom<=mobileMetrics.workTop+1);assert.equal(mobileMetrics.buttons,true);
+    const fallback=await browser.newPage({viewport:{width:390,height:844}});
+    await fallback.route('**/brand-local/**',route=>route.abort());
+    await fallback.goto(base);
+    await fallback.locator('.brand-fallback').waitFor({state:'visible'});
+    assert.equal(await fallback.locator('.brand-logo').isVisible(),false);
+    assert.equal(await fallback.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    console.log('PASS: missing brand assets degrade gracefully');
     console.log('PASS: desktop two-column layout, mobile stacked layout, no horizontal overflow and release action targets');
   }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));await fs.rm(dir,{recursive:true,force:true});}
 }

@@ -1,6 +1,6 @@
 # Video Automation Studio — UI Design Guide
 
-For the proposed PSU-aligned target standard, see [SYSTEM-DESIGN.md](SYSTEM-DESIGN.md). The values below describe the existing release candidate until the brand revision is implemented.
+For the PSU-aligned standard, see [SYSTEM-DESIGN.md](SYSTEM-DESIGN.md). The release candidate uses the owner-approved OAR identity and PSU palette/font.
 
 ## Product character
 
@@ -8,7 +8,7 @@ Video Automation Studio is a local production tool, not a marketing site. The in
 
 ## Visual hierarchy
 
-- Use one dark PSU-adjacent blue application header and neutral work surfaces.
+- Use the PSU blue application header, white OAR logo alongside the product name, and neutral work surfaces.
 - Keep the project list visually separate from the active workspace.
 - Use section dividers and spacing instead of nested cards.
 - Keep the primary production actions (Save, Run Demo, Run & Record) in the sticky action dock.
@@ -16,7 +16,7 @@ Video Automation Studio is a local production tool, not a marketing site. The in
 
 ## Tokens
 
-- Brand: `#174b8b`; strong brand: `#103a70`.
+- Brand: `#1D3B6D`; strong brand: `#142B50`; secondary brand: `#406CB3`.
 - Ink: `#17243b`; muted text: `#56657b`.
 - Page: `#eef2f7`; surface: `#ffffff`; subtle surface: `#f7f9fc`.
 - Border: `#d8e0eb`; strong border: `#c5d0df`.
@@ -26,7 +26,7 @@ Video Automation Studio is a local production tool, not a marketing site. The in
 
 ## Typography
 
-- Windows-first Thai stack: `Leelawadee UI`, `Noto Sans Thai`, Tahoma, sans-serif.
+- PSU Stidti regular/bold, locally hosted after `npm run setup:brand`; fallback: `Leelawadee UI`, `Noto Sans Thai`, Tahoma, sans-serif.
 - Body and functional text should remain at least 14px in normal contexts.
 - Avoid tiny uppercase kicker labels above headings; headings should carry hierarchy themselves.
 

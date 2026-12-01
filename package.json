@@ -7,6 +7,7 @@
     "demo": "node scripts/demo-google.js",
     "demo:local": "node scripts/demo-local.js",
     "setup:browser": "node scripts/setup-browser.js",
+    "setup:brand": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-brand.ps1",
     "start": "node server.js",
     "test:studio": "node scripts/test-studio.js",
     "test:scenario": "node scripts/test-scenario.js",
