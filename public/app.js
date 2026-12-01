@@ -3,6 +3,8 @@ Vue.createApp({
   data(){return{generatorOpen:false,generatorBusy:false,instruction:'',generated:null,generatorError:'',generatorSnapshot:'',libraryOpen:false,librarySearch:'',elementActions:['click','type','scroll','select','waitElement'],elementTypes:['Button','Input','Textarea','Dropdown','Link','Container','Other'],aiOpen:false,ai:{apiKey:''},aiBusy:false,aiMessage:'',aiFailed:false,aiShowKey:false,projects:[],draft:blank(),search:'',message:'',failed:false,busy:false,pendingPick:null,run:{status:'idle'},actions:{navigate:'เปิดเว็บไซต์',click:'คลิก',type:'พิมพ์ข้อความ',scroll:'เลื่อนไปยังองค์ประกอบ',select:'เลือก Dropdown',press:'กดปุ่ม',wait:'หยุดรอ',manualPause:'หยุดรอผู้ใช้ (Manual Pause)',waitUrl:'รอ URL',waitElement:'รอองค์ประกอบ'}};},
   computed:{filtered(){const q=this.search.toLowerCase();return this.projects.filter(p=>(p.name+' '+p.url).toLowerCase().includes(q));},browserBusy(){return ['running','paused','finished','auth-opening','auth-ready','picker-opening','picker-ready'].includes(this.run.status);}},
   methods:{
+    recommendedActions(type){return ({Input:['click','type','waitElement'],Textarea:['click','type','waitElement'],Dropdown:['click','select','waitElement'],Button:['click','waitElement'],Link:['click','waitElement'],Container:['scroll','waitElement'],Other:['click']})[type]||['click'];},
+    recommendElementActions(e){e.actions=[...new Set([...e.actions,...this.recommendedActions(e.type)])];},
     generatorContext(){return JSON.stringify({url:this.draft.url,elements:this.draft.elements,instruction:this.instruction});},
     async generateAI(){
       if(this.generatorBusy||!this.instruction.trim()||!this.draft.url)return;

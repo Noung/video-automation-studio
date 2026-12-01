@@ -21,6 +21,8 @@ async function main(){
     assert.throws(()=>parsePlan(JSON.stringify({steps:[step],missing:[]}),project));
   }
   assert.throws(()=>parsePlan('not json',project));
+  const clickOnly={...project,elements:[{...project.elements[0],actions:['click']},project.elements[1]]};
+  assert.throws(()=>parsePlan(JSON.stringify(plan),clickOnly),/ช่องข้อความ.*ไม่รองรับ Action type/);
   console.log('PASS: AI plan validation, Thai text, trusted element mapping, fallback selectors, missing targets and invalid plans');
   if(process.argv.includes('--real')){
     const ai=require('../helpers/ai-provider').createAIProvider('local-settings/ai.json');

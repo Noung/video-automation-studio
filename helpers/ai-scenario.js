@@ -30,12 +30,13 @@ function parsePlan(raw,project){
     const keys=['action'];
     if(targetActions.includes(s.action)){
       const e=map.get(s.elementId);
-      if(!e||!e.actions.includes(s.action))fail();
+      if(!e)throw Error('ขั้นตอน AI '+(i+1)+': ไม่พบ Element ID '+String(s.elementId).slice(0,40)+' ในคลัง');
+      if(!e.actions.includes(s.action))throw Error('ขั้นตอน AI '+(i+1)+': "'+e.name+'" ไม่รองรับ Action '+s.action+' กรุณาตรวจสอบ Supported Actions ใน Element Library (ปัจจุบัน: '+e.actions.join(', ')+')');
       keys.push('elementId');step.selector=e.selector;step.fallbacks=[...(e.fallbacks||[])];step.elementName=e.name;
     }
     if(['type','select','press','navigate','waitUrl'].includes(s.action)){keys.push('value');step.value=s.value;}
     if(['wait','waitUrl','waitElement'].includes(s.action)){keys.push('ms');step.ms=s.ms;}
-    if(Object.keys(s).some(k=>!keys.includes(k)))fail();
+    if(Object.keys(s).some(k=>!keys.includes(k)))throw Error('ขั้นตอน AI '+(i+1)+': JSON มีฟิลด์ที่ไม่รองรับ กรุณาสร้างใหม่');
     if(['navigate','waitUrl'].includes(s.action)){try{const u=new URL(s.value);if(!['https:','http:'].includes(u.protocol)||u.username||u.password)fail();}catch{fail();}}
     return step;
   });
