@@ -3,6 +3,38 @@ Vue.createApp({
   data(){return{generatorOpen:false,generatorBusy:false,instruction:'',generated:null,generatorError:'',generatorSnapshot:'',libraryOpen:false,librarySearch:'',elementActions:['click','type','scroll','select','waitElement'],elementTypes:['Button','Input','Textarea','Dropdown','Link','Container','Other'],aiOpen:false,ai:{apiKey:''},aiBusy:false,aiMessage:'',aiFailed:false,aiShowKey:false,projects:[],draft:blank(),search:'',message:'',failed:false,busy:false,pendingPick:null,run:{status:'idle'},actions:{navigate:'เปิดเว็บไซต์',click:'คลิก',type:'พิมพ์ข้อความ',scroll:'เลื่อนไปยังองค์ประกอบ',select:'เลือก Dropdown',press:'กดปุ่ม',wait:'หยุดรอ',manualPause:'หยุดรอผู้ใช้ (Manual Pause)',waitUrl:'รอ URL',waitElement:'รอองค์ประกอบ'}};},
   computed:{filtered(){const q=this.search.toLowerCase();return this.projects.filter(p=>(p.name+' '+p.url).toLowerCase().includes(q));},browserBusy(){return ['running','paused','finished','auth-opening','auth-ready','picker-opening','picker-ready'].includes(this.run.status);}},
   methods:{
+    async exportJSON(kind){
+      if(this.busy)return;
+      if(!confirm('ไฟล์ JSON อาจมี URL, Selector และข้อความที่ใช้สาธิต โปรดตรวจสอบข้อมูลลับก่อนแชร์ ต้องการส่งออกฉบับร่างปัจจุบันหรือไม่?'))return;
+      this.busy=true;
+      try{
+        const data=await this.request('/api/transfer',{method:'POST',body:JSON.stringify({kind,direction:'export',payload:kind==='project'?this.draft:{steps:this.draft.steps},url:this.draft.url})});
+        const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+        const href=URL.createObjectURL(blob),a=document.createElement('a');
+        a.href=href;a.download=(this.draft.name||'studio').replace(/[<>:"/\\|?*]/g,'-')+'-'+kind+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),1000);
+        this.notify('ส่งออก JSON สำเร็จ');
+      }catch(e){this.notify(e.message,true);}finally{this.busy=false;}
+    },
+    async importJSON(kind,event){
+      const file=event.target.files?.[0];event.target.value='';
+      if(!file||this.busy)return;
+      if(file.size>240*1024){this.notify('ไฟล์ JSON ใหญ่เกิน 240 KB',true);return;}
+      const draft=this.draft;this.busy=true;
+      try{
+        let payload;try{payload=JSON.parse((await file.text()).replace(/^\uFEFF/,''));}catch{throw Error('ไฟล์ไม่ใช่ JSON ที่ถูกต้อง');}
+        const result=await this.request('/api/transfer',{method:'POST',body:JSON.stringify({kind,direction:'import',payload,url:draft.url})});
+        if(this.draft!==draft)return;
+        if(kind==='project'){
+          if(!confirm('นำเข้าโปรเจกต์ '+result.name+' ('+result.steps.length+' ขั้นตอน, '+result.elements.length+' องค์ประกอบ) เป็นฉบับร่างใหม่? การแก้ไขฉบับร่างปัจจุบันที่ยังไม่บันทึกจะหายไป'))return;
+          this.create();this.draft={...blank(),...result};this.libraryOpen=!!result.elements.length;
+          this.notify('นำเข้าโปรเจกต์แล้ว กรุณาตรวจสอบและบันทึกเป็นโปรเจกต์ใหม่');
+        }else{
+          if(!confirm('นำเข้า '+result.steps.length+' ขั้นตอน แทนที่ Scenario ฉบับร่างเดิม?'))return;
+          this.draft.steps=result.steps;this.generated=null;
+          this.notify('นำเข้า Scenario แล้ว กรุณาตรวจสอบและบันทึกโปรเจกต์');
+        }
+      }catch(e){this.notify(e.message,true);}finally{this.busy=false;}
+    },
     recommendedActions(type){return ({Input:['click','type','waitElement'],Textarea:['click','type','waitElement'],Dropdown:['click','select','waitElement'],Button:['click','waitElement'],Link:['click','waitElement'],Container:['scroll','waitElement'],Other:['click']})[type]||['click'];},
     recommendElementActions(e){e.actions=[...new Set([...e.actions,...this.recommendedActions(e.type)])];},
     generatorContext(){return JSON.stringify({url:this.draft.url,elements:this.draft.elements,instruction:this.instruction});},

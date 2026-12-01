@@ -9,6 +9,10 @@ Run `npm run demo:local` to view the sample, or `npm run test:local` for the aut
 
 ## Current capabilities
 
+### JSON Import / Export (Phase 5.4)
+
+The project editor supports exporting the current draft as a versioned JSON file (project or scenario). Project import creates a new unsaved draft; saving assigns a new project ID. Scenario import replaces only the current draft steps after confirmation. Raw project objects, raw step arrays, and objects with a steps array are also accepted. Import files are limited to 240 KB; all transfers are validated by the backend and use an explicit field allowlist. API settings, browser cookies, session files and project IDs are not exported. URLs, selectors, descriptions and typed demo text may themselves contain confidential information; review before sharing. No import executes a demo. Run `npm run test:transfer` to test round trips.
+
 ### AI Scenario Generator (Phase 5.3)
 
 Open a project and name its library elements clearly. Open AI Scenario Generator, describe the demo in Thai, then Generate Scenario. The saved AI provider receives the project URL, instruction and element metadata with short IDs, but not CSS selectors or fallback selectors. The backend maps returned IDs to local selectors, validates action compatibility and parameters, and rejects malformed plans. Missing targets are shown instead of applying a partial plan. Review the preview, append or replace the scenario, then save. Nothing runs automatically. Do not submit passwords, OTPs or confidential project metadata. AI may misunderstand instructions even when the JSON is valid; review all actions before execution. Test with `npm run test:ai-scenario`; append `-- --real` to test the configured API with a synthetic catalog (consumes provider usage).
