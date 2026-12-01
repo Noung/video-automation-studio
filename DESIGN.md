@@ -35,7 +35,7 @@ Video Automation Studio is a local production tool, not a marketing site. The in
 - Every destructive action must remain visually distinct and require confirmation where data loss is possible.
 - Disabled states should remain legible.
 - Settings panels can appear above the workspace but should not obscure active work.
-- Success notices and inactive non-error run statuses dismiss automatically after 8 seconds; errors and OBS output can be dismissed manually. Never hide active Stop/Resume controls. About opens in the current tab with the same brand subtitle; warn before leaving an unsaved project and prevent navigation while work is active.
+- Success notices and new inactive non-error run statuses dismiss automatically after 8 seconds; historical stopped/completed statuses are hidden on page load. OBS metadata updates do not restart the demo notice timer. Errors and OBS output can be dismissed manually. Never hide active Stop/Resume controls. About opens in the current tab with the same brand subtitle; warn before leaving an unsaved project and prevent navigation while work is active.
 - Element Library, AI Generator, Scenario Editor, Validation, and recording controls retain their existing behavior; UI work must not change automation semantics.
 
 ## Responsive behavior

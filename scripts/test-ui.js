@@ -75,6 +75,13 @@ async function main(){
     await notices.route('**/api/run',route=>route.fulfill({json:run}));
     await notices.clock.install();
     await notices.goto(base);
+    await notices.clock.runFor(2000);
+    assert.equal(await notices.locator('.run-notice').count(),0,'historical stopped state is hidden on load');
+    run={status:'running',step:1,total:5,error:null};
+    await notices.clock.runFor(1100);
+    await notices.locator('.run-notice').waitFor();
+    run={status:'stopped',step:5,total:5,error:null};
+    await notices.clock.runFor(1100);
     await notices.locator('.run-notice').waitFor();
     await notices.getByRole('button',{name:'ปิดสถานะการสาธิต'}).click();
     await notices.clock.runFor(2000);
@@ -87,8 +94,13 @@ async function main(){
     run={status:'stopped',step:5,total:5,error:null};
     await notices.clock.runFor(1100);
     await notices.locator('.run-notice').getByRole('button',{name:'ปิดสถานะการสาธิต'}).waitFor();
-    await notices.clock.runFor(9000);
+    await notices.clock.runFor(4000);
+    run={...run,recording:'saved',outputPath:'test.mkv'};
+    await notices.clock.runFor(5000);
     assert.equal(await notices.locator('.run-notice').count(),0);
+    await notices.reload();
+    await notices.clock.runFor(2000);
+    assert.equal(await notices.locator('.run-notice').count(),0,'historical stopped state stays hidden after reload');
     run={status:'failed',step:2,total:5,error:'Test error'};
     await notices.clock.runFor(1100);
     await notices.locator('.run-notice').waitFor();

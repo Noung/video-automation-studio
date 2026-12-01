@@ -130,4 +130,4 @@
 <div class="action-dock"><div class="action-dock-note"><strong>{{draft.steps.length}} ขั้นตอน</strong><span v-if="validationReport"> · {{validationReport.ok?'Validation ผ่าน':'ต้องตรวจสอบ Validation'}}</span></div><div class="action-dock-buttons"><button type="button" class="btn btn-outline-secondary" @click="create">ล้างแบบฟอร์ม</button><button class="btn btn-primary" :disabled="busy">บันทึกโปรเจกต์</button><button type="button" class="btn btn-success" :disabled="!draft.id||busy||browserBusy||validationBusy||pendingPick" @click="startRun(false)">▶ Run Demo</button><button type="button" class="btn btn-danger" :disabled="!draft.id||busy||browserBusy||validationBusy||pendingPick" @click="startRun(true)">● Run &amp; Record</button></div></div>
 </form></section></div>
 </main><footer class="container app-footer"><div>สำนักวิทยบริการ มหาวิทยาลัยสงขลานครินทร์ วิทยาเขตปัตตานี</div><div>© 2569 สงวนลิขสิทธิ์ทุกประการ</div></footer></div>
-<script src="/vendor/vue/vue.global.prod.js"></script><script src="/app.js"></script></body></html>
+<script src="/vendor/vue/vue.global.prod.js"></script><script src="/app.js?v=notice-2"></script></body></html>
