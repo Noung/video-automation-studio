@@ -1,6 +1,14 @@
 # Changelog
 
-## v1.0.0 — PSU Edition
+## v1.0.1
+
+Branding and documentation update; no runtime feature changes.
+
+- Use the product name Video Automation Studio consistently across documentation and release metadata.
+- Add a static project portal, shared architecture diagram, Thai deployment guidance, OAR logo and hero image support, navigation icons and cosmic-gradient release card.
+- Keep PSU Summer Color and optional local brand assets. The source archive excludes private local assets and user data.
+
+## v1.0.0
 
 First stable local Windows release of Video Automation Studio.
 

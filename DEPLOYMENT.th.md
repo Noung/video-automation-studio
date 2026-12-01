@@ -1,4 +1,4 @@
-# แนวทางเผยแพร่ Video Automation Studio v1.0.0
+# แนวทางเผยแพร่ Video Automation Studio v1.0.1
 
 เป้าหมาย: https://secret.oas.psu.ac.th/vidauto-studio/
 
@@ -15,7 +15,7 @@ FTP/SFTP เป็นการส่งไฟล์ ไม่ได้ติด�
 1. ให้ผู้ดูแลยืนยัน document root ของ virtual host, สิทธิ์เขียนไฟล์, HTTPS, access control และช่องทาง SFTP/FTPS. ยังไม่ได้ตรวจการตั้งค่าเครื่องจริง
 2. สร้าง subdirectory vidauto-studio ใน document root ที่ได้รับอนุญาต เช่น public_html/vidauto-studio/ หากผู้ดูแลยืนยันว่า public_html เป็น document root
 3. ใช้หน้า static ที่จัดทำไว้ใน portal/ แยกจาก public/index.html ของ Studio. ใช้ relative paths และรวมคู่มือไว้ในหน้าเดียว ไม่ต้องใช้ Node.js บน Web Server
-4. ให้ลิงก์ไปยัง private GitHub Release: https://github.com/Noung/video-automation-studio/releases/tag/v1.0.0. ผู้ดาวน์โหลดต้องมีสิทธิ์ GitHub. หากจะ mirror ZIP ต้องได้รับอนุญาตและมี access control ก่อน
+4. ให้ลิงก์ไปยัง private GitHub Release: https://github.com/Noung/video-automation-studio/releases/tag/v1.0.1. ผู้ดาวน์โหลดต้องมีสิทธิ์ GitHub. หากจะ mirror ZIP ต้องได้รับอนุญาตและมี access control ก่อน
 5. ใช้ FileZilla เชื่อมต่อ SFTP หรือ FTPS ตามที่ผู้ดูแลกำหนด (หลีกเลี่ยง FTP ไม่เข้ารหัส) แล้วอัปโหลด **ไฟล์และโฟลเดอร์ภายใน portal/** ไปยัง vidauto-studio/ โดยไม่สร้าง portal/ ซ้อนอีกชั้น
 6. เปิด https://secret.oas.psu.ac.th/vidauto-studio/ ตรวจ HTTPS, links, สิทธิ์เข้าถึงและการแสดงผลบนมือถือ
 
@@ -40,7 +40,7 @@ FTP/SFTP เป็นการส่งไฟล์ ไม่ได้ติด�
 
 ## 3. หากต้องการรัน Studio ผ่าน URL บน Web Server จริง
 
-ยังไม่รองรับใน v1.0.0. ต้องพัฒนาต่อ ไม่ใช่เพียงเปลี่ยน base URL
+ยังไม่รองรับใน v1.0.1. ต้องพัฒนาต่อ ไม่ใช่เพียงเปลี่ยน base URL
 
 | ประเด็น | สิ่งที่ต้องเตรียม |
 |---|---|
@@ -60,4 +60,4 @@ FTP/SFTP เป็นการส่งไฟล์ ไม่ได้ติด�
 
 ## 5. สถานะ
 
-หน้า Portal พร้อมอัปโหลดจาก portal/ ใน main. ยังไม่ได้เชื่อมต่อ FTP, แก้ DNS, reverse proxy, document root หรืออัปโหลดไฟล์ไปยังเครื่อง secret.oas.psu.ac.th. ต้องให้ผู้ดูแลยืนยันสภาพแวดล้อมและสิทธิ์ก่อนดำเนินการจริง. Tag v1.0.0 คงเดิม; Portal เป็นงานเผยแพร่หลัง Release ไม่ได้แก้ runtime
+หน้า Portal พร้อมอัปโหลดจาก portal/ ใน main. การอัปโหลดและตั้งค่า Web Server จริงดำเนินการโดยผู้ดูแล. Release v1.0.1 รวมการปรับปรุง Portal และเอกสารโดยไม่แก้ runtime; tag v1.0.0 คงเดิม

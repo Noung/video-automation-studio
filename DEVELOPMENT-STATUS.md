@@ -1,4 +1,4 @@
-# สถานะการพัฒนา — v1.0.0 PSU Edition
+# สถานะการพัฒนา — v1.0.1
 
 รุ่นแรกของ Local Windows Studio. เจ้าของโครงการยืนยันการทำงานโดยรวมตาม requirement รวมถึง OBS recording ก่อนปรับ UI สำหรับ Release. เอกสารนี้เป็น baseline สำหรับการพัฒนารุ่นถัดไป ไม่ใช่การรับรองความปลอดภัยสำหรับ public hosting
 
@@ -41,8 +41,12 @@ Release regression: PASS ทั้ง 13 ชุด (รันคำสั่ง�
 
 ผลทดสอบ Portal: PASS ที่ 1440, 390 และ 320px บน Chrome headless ผ่าน subdirectory จำลอง /vidauto-studio/; ตรวจการโหลด CSS/SVG, navigation anchors, ลิงก์ Release, การไม่มี request ภายนอกเมื่อเปิดหน้า และ preview จากไฟล์โดยตรง. ยังไม่ได้ทดสอบดาวน์โหลดด้วยบัญชีผู้ใช้รายอื่นหรือ Web Server จริง
 
-Portal brand polish: เพิ่มโลโก้ OAR เดียวกับแอป, Hero photo overlay แบบ CSS, SVG icons ในเมนูทั้ง 4 รายการ และตัดคำ PSU Edition จากหน้า Portal และแผนภาพร่วม. ภาพเฉพาะเครื่องอยู่ใน portal/assets/brand-local/ ซึ่งไม่ติด Git. คงชื่อและ tag ของ Release เดิม
+Portal brand polish: เพิ่มโลโก้ OAR เดียวกับแอป, Hero photo overlay แบบ CSS, SVG icons ในเมนูทั้ง 4 รายการ และใช้ชื่อผลิตภัณฑ์โดยไม่มีชื่อรุ่นย่อยด้านแบรนด์. ภาพเฉพาะเครื่องอยู่ใน portal/assets/brand-local/ ซึ่งไม่ติด Git. คง tag ของ Release เดิมในช่วงปรับ Portal
 
 ผลทดสอบ brand polish: PASS ทั้ง 3 viewport, โหลดโลโก้ OAR จริงจากเครื่อง, ใช้ภาพจำลองทดสอบ Hero เนื่องจากไฟล์ภาพแนบยังต้องคัดลอกเข้าเครื่อง Windows, ทดสอบ fallback เมื่อไม่มีภาพทั้งสอง. ยังไม่ได้ตรวจภาพนักศึกษาจริงใน Portal หรืออัปโหลดการปรับปรุงขึ้น Server
 
 Portal release CTA: ปรับเฉพาะกล่อง Stable release เป็น cosmic gradient สีน้ำเงินเข้ม–คราม–ม่วง พร้อมจุดแสงเล็ก ๆ ด้วย CSS, ข้อความสีขาว และปุ่มหลักพื้นขาว. ไม่เพิ่มไฟล์ภาพหรือ dependency และไม่เปลี่ยน runtime หรือ Release v1.0.0
+
+## Release v1.0.1
+
+ปรับชื่อผลิตภัณฑ์ในเอกสารและ Release ให้เป็น Video Automation Studio เท่านั้น รวม Portal และแผนภาพที่ปรับปรุงหลัง v1.0.0. คง PSU Brand และ OAR logo ตามเดิม ไม่เปลี่ยนฟังก์ชัน runtime. เก็บ tag v1.0.0 เป็นประวัติเดิมโดยไม่ rewrite Git history

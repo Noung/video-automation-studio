@@ -1,6 +1,6 @@
 {
   "name": "video-automation",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Local Windows studio for repeatable web application training videos",
   "main": "server.js",
   "scripts": {

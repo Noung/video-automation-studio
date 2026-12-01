@@ -1,4 +1,4 @@
-# Video Automation Studio v1.0.0 — PSU Edition
+# Video Automation Studio v1.0.1
 
 [English README](README.md) · [สถานะการพัฒนา](DEVELOPMENT-STATUS.md) · [ประวัติรุ่น](CHANGELOG.md) · [คู่มือเผยแพร่](DEPLOYMENT.th.md)
 
@@ -34,12 +34,12 @@ Studio เป็น Local-first Windows application: Vue 3 / Bootstrap 5 + Node.
 | AI API | API Key ของผู้ให้บริการ (ทางเลือก อาจมีโควตา/ค่าใช้จ่าย) |
 | Git | สำหรับ clone; ไม่จำเป็นหากใช้ ZIP |
 
-ขอสิทธิ์เข้าถึง private repository แล้วดาวน์โหลด Source code ZIP จาก [GitHub Release v1.0.0](https://github.com/Noung/video-automation-studio/releases/tag/v1.0.0) หรือ clone:
+ขอสิทธิ์เข้าถึง private repository แล้วดาวน์โหลด Source code ZIP จาก [GitHub Release v1.0.1](https://github.com/Noung/video-automation-studio/releases/tag/v1.0.1) หรือ clone:
 
 ```powershell
 git clone https://github.com/Noung/video-automation-studio.git
 cd video-automation-studio
-git checkout v1.0.0
+git checkout v1.0.1
 npm ci
 npm run setup:browser
 ```

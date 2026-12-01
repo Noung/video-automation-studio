@@ -2,7 +2,7 @@
 
 [ภาษาไทย](README.th.md) · [Development status](DEVELOPMENT-STATUS.md) · [Changelog](CHANGELOG.md) · [Deployment guide (Thai)](DEPLOYMENT.th.md)
 
-**v1.0.0 — PSU Edition.** Local Windows release; not a public or multi-user web service.
+**v1.0.1.** Local Windows release; not a public or multi-user web service.
 
 Local Windows tool for repeatable web application training demos using Node.js, Playwright and Chrome.
 

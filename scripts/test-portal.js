@@ -39,7 +39,7 @@ async function main() {
       assert.equal(await page.locator('.hero-photo').evaluate(el => getComputedStyle(el).objectFit), 'cover');
       assert.ok(await page.locator('.hero-photo').evaluate(el => Number(getComputedStyle(el).opacity) <= .30));
       assert.equal(await page.locator('nav a svg').count(), 4);
-      assert.doesNotMatch(await page.locator('body').innerText(), /PSU Edition/);
+      assert.doesNotMatch(await page.locator('body').innerText(), /PSU\s+Edition/i);
       assert.equal(await page.locator('.header').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(0, 27, 183)');
       const releaseStyle = await page.locator('.download').evaluate(el => ({
         background: getComputedStyle(el).backgroundImage,
@@ -54,7 +54,7 @@ async function main() {
       assert.equal(releaseStyle.primary, 'rgb(255, 255, 255)');
       assert.equal(releaseStyle.secondary, 'rgb(255, 255, 255)');
       assert.equal(await page.locator('.download').evaluate(el => el.scrollWidth <= el.clientWidth + 1), true);
-      assert.equal(await page.locator('a[href="https://github.com/Noung/video-automation-studio/releases/tag/v1.0.0"]').count(), 2);
+      assert.equal(await page.locator('a[href="https://github.com/Noung/video-automation-studio/releases/tag/v' + require('../package.json').version + '"]').count(), 2);
       assert.equal(await page.evaluate(() => [...document.querySelectorAll('a[href^="#"]')].every(a => document.getElementById(a.hash.slice(1)))), true);
       await page.getByRole('navigation').getByRole('link', {name:'ติดตั้ง'}).click();
       assert.equal(new URL(page.url()).hash, '#install');
@@ -76,7 +76,7 @@ async function main() {
     assert.equal(await fallback.locator('.hero-photo').isVisible(), false);
     assert.equal(await fallback.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
     await fallback.close();
-    assert.doesNotMatch(await fs.readFile(path.join(root,'assets/architecture.svg'),'utf8'), /PSU Edition/);
+    assert.doesNotMatch(await fs.readFile(path.join(root,'assets/architecture.svg'),'utf8'), /PSU\s+Edition/i);
     console.log('PASS: brand logo, hero overlay, four nav icons, no edition label, optional asset fallback');
     console.log('Asset mode: logo=' + (hasLogo?'local':'synthetic') + ', photo=' + (hasPhoto?'local':'synthetic'));
     for (const name of ['README.md','README.th.md','DEPLOYMENT.th.md']) {
