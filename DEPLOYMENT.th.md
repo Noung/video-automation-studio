@@ -27,11 +27,16 @@ FTP/SFTP เป็นการส่งไฟล์ ไม่ได้ติด�
   assets/
     style.css
     architecture.svg
+    brand-local/
+      oar-white.png
+      hero-students.webp
 ```
 
 ห้ามอัปโหลด .git/, node_modules/, chrome-profile/, projects/, local-settings/, recordings/, .env หรือทรัพยากร PSU ที่ยังไม่ได้รับอนุญาตให้เผยแพร่. ไม่ควรอัปโหลด server.js หรือ source ทั้งโครงการลงใน public document root
 
-ทดสอบหน้า Portal บนเครื่องด้วยการเปิด portal/index.html ใน Chrome หรือรัน node scripts/test-portal.js หลัง npm ci เพื่อทดสอบการโหลดที่ subdirectory /vidauto-studio/ ทั้ง Desktop และ Mobile. Portal ใช้ PSU Summer Color และ font fallback; ไม่มีการแจกจ่ายไฟล์โลโก้หรือฟอนต์
+ทดสอบหน้า Portal บนเครื่องด้วยการเปิด portal/index.html ใน Chrome หรือรัน node scripts/test-portal.js หลัง npm ci เพื่อทดสอบการโหลดที่ subdirectory /vidauto-studio/ ทั้ง Desktop และ Mobile. Portal ใช้ PSU Summer Color และ font fallback.
+
+ทรัพยากรภาพเฉพาะเครื่อง: สร้าง portal/assets/brand-local/ แล้วคัดลอก public/brand-local/oar-white.png (โลโก้เดียวกับ Studio ที่เตรียมด้วย npm run setup:brand) และภาพกลุ่มนักศึกษาที่เจ้าของโครงการให้มาในชื่อ hero-students.webp. อัปโหลดทั้งสองภาพพร้อมหน้า Portal เมื่อมีสิทธิ์เผยแพร่. โฟลเดอร์นี้ไม่อยู่ใน Git เพื่อไม่แจกจ่ายโลโก้หรือภาพบุคคลผ่าน Source ZIP; หากไม่มีภาพ หน้าเว็บแสดงข้อความชื่อสำนักและพื้นหลังสีครีมแทน. ไม่ต้องติดตั้งฟอนต์เพิ่ม
 
 ## 3. หากต้องการรัน Studio ผ่าน URL บน Web Server จริง
 

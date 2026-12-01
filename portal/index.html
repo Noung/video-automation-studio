@@ -6,28 +6,30 @@
   <meta name="description" content="Video Automation Studio — เครื่องมือผลิตวิดีโอสาธิตเว็บแอปบน Windows จาก Scenario พร้อม AI และ OBS">
   <meta name="theme-color" content="#001BB7">
   <title>Video Automation Studio · สำนักวิทยบริการ ม.อ. ปัตตานี</title>
-  <link rel="stylesheet" href="./assets/style.css">
+  <link rel="stylesheet" href="./assets/style.css?v=2">
 </head>
 <body>
 <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
 <header class="header">
   <div class="wrap header-inner">
     <a class="identity" href="./" aria-label="Video Automation Studio หน้าหลัก">
-      <span class="oar">สำนักวิทยบริการ<br>มหาวิทยาลัยสงขลานครินทร์</span>
+      <span class="oar"><img class="oar-logo" src="./assets/brand-local/oar-white.png" width="2172" height="724" alt="สำนักวิทยบริการ มหาวิทยาลัยสงขลานครินทร์" hidden onload="this.hidden=false" onerror="this.hidden=true"><span class="oar-fallback">สำนักวิทยบริการ<br>มหาวิทยาลัยสงขลานครินทร์</span></span>
       <span class="product">Video Automation Studio</span>
     </a>
     <nav aria-label="เมนูหลัก">
-      <a href="#features">ความสามารถ</a>
-      <a href="#architecture">สถาปัตยกรรม</a>
-      <a href="#install">ติดตั้ง</a>
-      <a href="#download">ดาวน์โหลด</a>
+      <a href="#features"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>ความสามารถ</a>
+      <a href="#architecture"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="5" rx="1"/><path d="M12 8v5M5 17v-4h14v4"/><rect x="2" y="17" width="6" height="4" rx="1"/><rect x="16" y="17" width="6" height="4" rx="1"/></svg>สถาปัตยกรรม</a>
+      <a href="#install"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v12H4zM2 21h20M8 21l1-4m7 4-1-4M9 11l2 2 4-4"/></svg>ติดตั้ง</a>
+      <a href="#download"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>ดาวน์โหลด</a>
     </nav>
   </div>
 </header>
 <main id="main">
-  <section class="hero wrap" aria-labelledby="hero-title">
+  <section class="hero-section" aria-labelledby="hero-title">
+    <img class="hero-photo" src="./assets/brand-local/hero-students.webp" alt="" aria-hidden="true" hidden onload="this.hidden=false" onerror="this.hidden=true" fetchpriority="high">
+    <div class="hero wrap">
     <div>
-      <p class="eyebrow"><span class="version">v1.0.0</span> PSU Edition · Windows</p>
+      <p class="eyebrow"><span class="version">v1.0.0</span> Windows</p>
       <h1 id="hero-title">สร้างวิดีโอสาธิต<br>ให้ทำซ้ำได้อย่างแม่นยำ</h1>
       <p class="lead">Video Automation Studio เปลี่ยนขั้นตอนการใช้งานเว็บแอปให้เป็น Scenario ที่ตรวจสอบและรันซ้ำได้ ควบคุม Chrome พิมพ์ภาษาไทย และบันทึกด้วย OBS Studio ก่อนนำวิดีโอไปบรรยายเสียงภายหลัง</p>
       <div class="actions">
@@ -46,6 +48,7 @@
       </ol>
       <div class="workflow-bottom">หนึ่ง Scenario · ทำซ้ำได้หลายครั้ง</div>
     </aside>
+    </div>
   </section>
   <section class="section white" id="features">
     <div class="wrap">
@@ -67,7 +70,7 @@
     <p class="intro">หน้า Portal นี้มีไว้ให้ข้อมูลและดาวน์โหลดเท่านั้น ไม่ได้ส่งคำสั่งควบคุม Chrome หรือ OBS ผ่าน Web Server. หลังติดตั้ง Studio จะทำงานบน Windows ของผู้ใช้เองที่ <code>http://127.0.0.1:3210</code></p>
     <figure>
       <div class="diagram-scroll" tabindex="0" role="region" aria-label="แผนภาพสถาปัตยกรรม เลื่อนแนวนอนได้บนจอเล็ก">
-        <img class="diagram" src="./assets/architecture.svg" width="900" height="680" alt="Portal และ GitHub Release ให้ดาวน์โหลดติดตั้งบน Windows; Studio ที่ localhost เชื่อม Playwright และ Chrome, AutoHotkey และ OBS บนเครื่องเดียวกัน; AI Provider เป็น HTTPS ภายนอกแบบทางเลือก; โปรเจกต์ เซสชัน และไฟล์วิดีโออยู่บนเครื่อง">
+        <img class="diagram" src="./assets/architecture.svg?v=2" width="900" height="680" alt="Portal และ GitHub Release ให้ดาวน์โหลดติดตั้งบน Windows; Studio ที่ localhost เชื่อม Playwright และ Chrome, AutoHotkey และ OBS บนเครื่องเดียวกัน; AI Provider เป็น HTTPS ภายนอกแบบทางเลือก; โปรเจกต์ เซสชัน และไฟล์วิดีโออยู่บนเครื่อง">
       </div>
       <figcaption>Local-first architecture · เส้นเชื่อมจาก Portal คือการดาวน์โหลดและติดตั้ง ไม่ใช่ Remote Control <a href="./assets/architecture.svg">เปิดแผนภาพขนาดเต็ม</a></figcaption>
     </figure>
@@ -114,7 +117,7 @@ npm run setup:browser</code></pre>
       <div>
         <p class="eyebrow">Stable release</p>
         <h2>Video Automation Studio v1.0.0</h2>
-        <p>PSU Edition · Source code สำหรับติดตั้งบน Windows</p>
+        <p>Source code สำหรับติดตั้งบน Windows</p>
         <p class="small">Release อยู่ใน private repository ต้องเข้าสู่ระบบ GitHub และมีสิทธิ์เข้าถึง ไม่ใช่ไฟล์ Installer และไม่รวมข้อมูลผู้ใช้หรือทรัพยากรโลโก้/ฟอนต์ PSU</p>
       </div>
       <div class="download-actions">

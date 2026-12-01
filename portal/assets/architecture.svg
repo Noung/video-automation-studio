@@ -8,7 +8,7 @@
   <rect width="900" height="680" rx="16" fill="#FFFFFF"/>
   <g font-family="Arial, Helvetica, sans-serif" fill="#17243B">
     <text x="32" y="34" font-size="20" font-weight="700" fill="#001BB7">VIDEO AUTOMATION STUDIO</text>
-    <text x="868" y="34" font-size="16" text-anchor="end" fill="#56657B">v1.0.0 · PSU Edition</text>
+    <text x="868" y="34" font-size="16" text-anchor="end" fill="#56657B">v1.0.0</text>
     <rect x="32" y="52" width="520" height="88" rx="10" fill="#001BB7"/>
     <text x="52" y="81" font-size="20" font-weight="700" fill="#FFFFFF">OAR Web Portal</text>
     <text x="52" y="105" font-size="16" fill="#FFFFFF">secret.oas.psu.ac.th/vidauto-studio/</text>

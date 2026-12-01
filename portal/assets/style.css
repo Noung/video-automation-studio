@@ -14,6 +14,7 @@
   line-height: 1.65;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; }
 a { color: var(--deep); text-underline-offset: .18em; }
 a:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
@@ -25,11 +26,17 @@ a:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--blue); outl
 .header-inner, .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .header-inner { min-height: 88px; padding-block: 16px; }
 .identity { display: flex; align-items: center; gap: 20px; color: white; text-decoration: none; }
-.oar { font-size: 13px; line-height: 1.5; border-right: 1px solid #A7BAFF; padding-right: 20px; }
+.oar { display: flex; align-items: center; font-size: 13px; line-height: 1.5; border-right: 1px solid #A7BAFF; padding-right: 20px; }
+.oar-logo { display: block; width: 190px; height: auto; }
+.oar-logo:not([hidden]) + .oar-fallback { display: none; }
 .product { font-weight: 700; font-size: 19px; line-height: 1.3; }
 nav { display: flex; gap: 8px 20px; flex-wrap: wrap; }
-nav a { color: white; font-size: 15px; text-decoration: none; padding-block: 8px; }
+nav a { display: inline-flex; align-items: center; gap: 7px; color: white; font-size: 15px; text-decoration: none; padding-block: 8px; }
+nav a svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 nav a:hover { text-decoration: underline; }
+.hero-section { position: relative; isolation: isolate; overflow: hidden; background: var(--cream); }
+.hero-photo { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 48%; opacity: .30; pointer-events: none; }
+.hero-section::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgba(245,241,220,.88) 0%, rgba(245,241,220,.58) 42%, rgba(245,241,220,.12) 78%), linear-gradient(0deg, rgba(245,241,220,.85), transparent 32%); pointer-events: none; }
 .hero { display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: 64px; padding-block: 76px; }
 h1, h2, h3, h4, p { margin-top: 0; }
 h1 { font-size: clamp(34px, 4.4vw, 58px); line-height: 1.22; letter-spacing: -.025em; margin-bottom: 24px; color: var(--deep); }
@@ -38,6 +45,7 @@ h3 { font-size: 20px; line-height: 1.4; margin-bottom: 8px; }
 h4 { font-size: 16px; margin-bottom: 4px; }
 p { margin-bottom: 16px; }
 .lead { font-size: 19px; color: var(--muted); max-width: 660px; }
+.hero .lead, .hero .small { color: #39495E; }
 .eyebrow { font-size: 14px; font-weight: 700; color: var(--deep); margin-bottom: 12px; }
 .version { display: inline-block; background: var(--deep); color: white; padding: 2px 10px; border-radius: 4px; margin-right: 6px; }
 .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-block: 28px 12px; }
@@ -93,11 +101,14 @@ pre { padding: 14px 18px; background: #17243B; color: white; border-radius: 6px;
   .wrap { width: calc(100% - 32px); }
   .identity { gap: 12px; flex-wrap: wrap; }
   .oar { padding-right: 12px; font-size: 12px; }
+  .oar-logo { width: 170px; }
   .product { font-size: 17px; }
   nav { gap: 6px 16px; }
   nav a { font-size: 14px; }
   .hero, .features, .architecture-notes, .install-grid, .download { grid-template-columns: 1fr; gap: 24px; }
   .hero { padding-block: 40px; }
+  .hero-photo { object-position: 58% top; height: min(100%, 560px); opacity: .20; }
+  .hero-section::before { background: linear-gradient(180deg, rgba(245,241,220,.68), rgba(245,241,220,.55) 28%, #F5F1DC 70%); }
   .section { padding-block: 36px; }
   .lead { font-size: 17px; }
   .actions { display: grid; }

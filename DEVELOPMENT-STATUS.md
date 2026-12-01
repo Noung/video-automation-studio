@@ -40,3 +40,7 @@ Release regression: PASS ทั้ง 13 ชุด (รันคำสั่ง�
 จัดทำ Static Project Portal ใน portal/ พร้อมแผนภาพ SVG ที่ใช้ร่วมกับ README.md และ README.th.md. ใช้ PSU Summer Color, รองรับมือถือ, มีคู่มือติดตั้งและลิงก์ไปยัง private GitHub Release. ไม่เปลี่ยน runtime หรือ tag v1.0.0; ยังไม่ได้อัปโหลด Web Server จริง. ทดสอบด้วย node scripts/test-portal.js
 
 ผลทดสอบ Portal: PASS ที่ 1440, 390 และ 320px บน Chrome headless ผ่าน subdirectory จำลอง /vidauto-studio/; ตรวจการโหลด CSS/SVG, navigation anchors, ลิงก์ Release, การไม่มี request ภายนอกเมื่อเปิดหน้า และ preview จากไฟล์โดยตรง. ยังไม่ได้ทดสอบดาวน์โหลดด้วยบัญชีผู้ใช้รายอื่นหรือ Web Server จริง
+
+Portal brand polish: เพิ่มโลโก้ OAR เดียวกับแอป, Hero photo overlay แบบ CSS, SVG icons ในเมนูทั้ง 4 รายการ และตัดคำ PSU Edition จากหน้า Portal และแผนภาพร่วม. ภาพเฉพาะเครื่องอยู่ใน portal/assets/brand-local/ ซึ่งไม่ติด Git. คงชื่อและ tag ของ Release เดิม
+
+ผลทดสอบ brand polish: PASS ทั้ง 3 viewport, โหลดโลโก้ OAR จริงจากเครื่อง, ใช้ภาพจำลองทดสอบ Hero เนื่องจากไฟล์ภาพแนบยังต้องคัดลอกเข้าเครื่อง Windows, ทดสอบ fallback เมื่อไม่มีภาพทั้งสอง. ยังไม่ได้ตรวจภาพนักศึกษาจริงใน Portal หรืออัปโหลดการปรับปรุงขึ้น Server

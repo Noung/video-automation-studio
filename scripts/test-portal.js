@@ -7,6 +7,10 @@ const { chromium } = require('playwright');
 
 async function main() {
   const root = path.resolve(__dirname, '../portal');
+  const hasLogo = await fs.access(path.join(root, 'assets/brand-local/oar-white.png')).then(() => true, () => false);
+  const hasPhoto = await fs.access(path.join(root, 'assets/brand-local/hero-students.webp')).then(() => true, () => false);
+  // Use a synthetic image for layout tests if the private, local asset is not installed.
+  const placeholder = '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><rect width="900" height="600" fill="#7894B0"/></svg>';
   const app = express();
   app.use('/vidauto-studio', express.static(root));
   const server = app.listen(0, '127.0.0.1');
@@ -17,6 +21,8 @@ async function main() {
     browser = await chromium.launch({ channel: 'chrome', headless: true });
     for (const viewport of [{width:1440,height:1000}, {width:390,height:844}, {width:320,height:700}]) {
       const page = await browser.newPage({ viewport });
+      if (!hasLogo) await page.route('**/brand-local/oar-white.png', r => r.fulfill({contentType:'image/svg+xml',body:placeholder}));
+      if (!hasPhoto) await page.route('**/brand-local/hero-students.webp', r => r.fulfill({contentType:'image/svg+xml',body:placeholder}));
       const failed = [], external = [];
       page.on('pageerror', e => failed.push(e.message));
       page.on('requestfailed', r => failed.push(r.url()));
@@ -27,6 +33,13 @@ async function main() {
       assert.equal(await page.locator('.diagram').evaluate(img => img.naturalWidth), 900);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
       assert.equal(await page.locator('h1').count(), 1);
+      await page.locator('.oar-logo').waitFor({state:'visible'});
+      await page.locator('.hero-photo').waitFor({state:'visible'});
+      assert.equal(await page.locator('.oar-fallback').isVisible(), false);
+      assert.equal(await page.locator('.hero-photo').evaluate(el => getComputedStyle(el).objectFit), 'cover');
+      assert.ok(await page.locator('.hero-photo').evaluate(el => Number(getComputedStyle(el).opacity) <= .30));
+      assert.equal(await page.locator('nav a svg').count(), 4);
+      assert.doesNotMatch(await page.locator('body').innerText(), /PSU Edition/);
       assert.equal(await page.locator('.header').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(0, 27, 183)');
       assert.equal(await page.locator('a[href="https://github.com/Noung/video-automation-studio/releases/tag/v1.0.0"]').count(), 2);
       assert.equal(await page.evaluate(() => [...document.querySelectorAll('a[href^="#"]')].every(a => document.getElementById(a.hash.slice(1)))), true);
@@ -42,6 +55,17 @@ async function main() {
     await preview.locator('.diagram').evaluate(img => img.decode());
     assert.equal(await preview.locator('.header').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(0, 27, 183)');
     await preview.close();
+    const fallback = await browser.newPage({viewport:{width:390,height:844}});
+    await fallback.route('**/brand-local/**', r => r.abort());
+    await fallback.goto(base);
+    await fallback.locator('.oar-fallback').waitFor({state:'visible'});
+    assert.equal(await fallback.locator('.oar-logo').isVisible(), false);
+    assert.equal(await fallback.locator('.hero-photo').isVisible(), false);
+    assert.equal(await fallback.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+    await fallback.close();
+    assert.doesNotMatch(await fs.readFile(path.join(root,'assets/architecture.svg'),'utf8'), /PSU Edition/);
+    console.log('PASS: brand logo, hero overlay, four nav icons, no edition label, optional asset fallback');
+    console.log('Asset mode: logo=' + (hasLogo?'local':'synthetic') + ', photo=' + (hasPhoto?'local':'synthetic'));
     for (const name of ['README.md','README.th.md','DEPLOYMENT.th.md']) {
       assert.match(await fs.readFile(path.resolve(root,'..',name),'utf8'), /\]\(portal\/assets\/architecture\.svg\)/);
     }
